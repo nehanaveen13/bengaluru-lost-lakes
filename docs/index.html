@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Bengaluru floods</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;650&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a field survey report, plain and exact.
+   IDEA: a planning-office map table: the map is the page, the notes sit beside it.
+   PICTURE: the live map with 40 years of lake history under BBMP's flood spots.
+   COLOUR and TYPE: lake blue for water, laterite orange for flood spots; Inter Tight + Inter.
+   LAYOUT: map fills the right, a narrow notes column on the left; stacks below 760px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f7f8f6,#101416);--panel:light-dark(#ffffff,#161c1f);--ink:light-dark(#14191c,#e9eef0);
+  --muted:light-dark(#566168,#9aa7ad);--line:light-dark(#dfe4e2,#2a3338);
+  --spot:#c2410c;--spot2:#f59e0b;--lake:#1d4ed8;--lost:#d12d3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-columns:400px minmax(0,1fr);overflow:hidden}
+aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:26px 24px 30px}
+#map{height:100%;background:var(--bg)}
+h1{font:650 30px/1.08 "Inter Tight",Inter,sans-serif;margin:0 0 12px;text-wrap:balance;letter-spacing:-.01em}
+h2{font:600 15px/1.3 "Inter Tight",Inter,sans-serif;margin:26px 0 10px}
+p{margin:0 0 12px}
+.lede{font-size:16px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.stats{display:grid;gap:10px;margin:18px 0 6px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{font:650 26px/1 "Inter Tight",Inter,sans-serif;display:block;margin-bottom:4px}
+.stat .vs{color:var(--muted);font-size:13px}
+.bar{display:grid;grid-template-columns:6.6em minmax(0,1fr) 2.8em;align-items:center;gap:8px;font-size:13px;margin-top:6px}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--line)}
+.bar i span{display:block;height:100%;border-radius:4px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.toggles label{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer}
+.toggles input{width:18px;height:18px;accent-color:var(--spot)}
+.key{display:grid;grid-template-columns:16px 1fr;gap:6px 10px;align-items:center;font-size:13px}
+.sw{width:14px;height:14px;border-radius:3px}
+.dot{width:12px;height:12px;border-radius:50%;justify-self:center}
+.events{list-style:none;padding:0;margin:0}
+.events button{all:unset;cursor:pointer;display:block;width:100%;padding:9px 10px;margin:0 -10px;border-radius:8px}
+.events button:hover,.events button:focus-visible{background:light-dark(#eef2f1,#1f272b);outline:none}
+.events strong{display:block;font-weight:600}
+.events span{font-size:13px;color:var(--muted)}
+a{color:inherit;text-underline-offset:2px}
+footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
+.water-tiles{mix-blend-mode:multiply}
+:root[data-theme=dark] .water-tiles{mix-blend-mode:normal}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .water-tiles{mix-blend-mode:normal}}
+.leaflet-popup-content{font:14px/1.45 Inter,system-ui,sans-serif;margin:12px 14px}
+.leaflet-popup-content h3{font:600 15px/1.25 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+.leaflet-popup-content table{border-collapse:collapse;margin-top:6px;font-size:13px}
+.leaflet-popup-content td{padding:2px 10px 2px 0;vertical-align:top}
+.leaflet-popup-content td:last-child{text-align:right;font-variant-numeric:tabular-nums;padding-right:0}
+.ev-icon{background:#111;color:#fff;border:2px solid #fff;border-radius:50%;width:22px!important;height:22px!important;display:grid;place-items:center;font:600 11px/1 Inter,sans-serif;box-shadow:0 1px 4px #0006}
+@media (max-width:760px){
+  body{grid-template-columns:1fr;grid-template-rows:58vh auto;overflow:auto}
+  #map{grid-row:1;height:58vh}
+  aside{grid-row:2;border-right:0;border-top:1px solid var(--line)}
+  h1{font-size:26px}
+}
+</style>
+</head>
+<body>
+<aside>
+  <h1>Bengaluru floods in the dips, not on lakes we can see vanishing</h1>
+  <p class="lede">This map tests a common claim: that the city's flood spots sit on lakes that were built over. Checked against 40 years of satellite water records, BBMP's own list of flood-prone spots turns out to be no closer to old or current lakes than random places in the city. What the spots do share is low ground.</p>
+
+  <div class="stats" id="stats">
+    <div class="stat">
+      <b id="s-dip">59% vs 40%</b>
+      <div class="vs">of flood spots sit at least 1 m below the land around them, against random spots</div>
+      <div class="bar"><span>Flood spots</span><i><span id="b-dip-h" style="width:59%;background:var(--spot)"></span></i><em id="e-dip-h">59%</em></div>
+      <div class="bar"><span>Random</span><i><span id="b-dip-r" style="width:40%;background:#64748b"></span></i><em id="e-dip-r">40%</em></div>
+    </div>
+    <div class="stat">
+      <b id="s-water">31% vs 34%</b>
+      <div class="vs">have water within 500 m at any time since 1984: no real difference</div>
+    </div>
+    <div class="stat">
+      <b>18 of 209</b>
+      <div class="vs">points in BBMP's 2020 list can't be placed: missing, outside the city, or in the wrong zone</div>
+    </div>
+  </div>
+  <p class="small muted">186 usable flood spots compared with 989 random spots across the same area. Full method and caveats in the <a href="https://github.com/nehanaveen13/bengaluru-lost-lakes">repository</a>.</p>
+
+  <h2>On the map</h2>
+  <div class="toggles">
+    <label><input type="checkbox" id="t-spots" checked> BBMP flood-prone spots (2020)</label>
+    <label><input type="checkbox" id="t-water" checked> Water history, 1984 to 2021</label>
+    <label><input type="checkbox" id="t-events" checked> Floods in the news, 2017 to 2024</label>
+    <label><input type="checkbox" id="t-sat"> Satellite view</label>
+  </div>
+  <div class="key" style="margin-top:10px">
+    <span class="dot" style="background:var(--spot)"></span><span>Flood spot, severe</span>
+    <span class="dot" style="background:var(--spot2)"></span><span>Flood spot, moderate</span>
+    <span class="sw" style="background:linear-gradient(90deg,#0000dd 50%,#99d9ea 50%)"></span><span>Water that is still there</span>
+    <span class="sw" style="background:linear-gradient(90deg,#d12d3e 50%,#e6a1aa 50%)"></span><span>Water that has disappeared</span>
+    <span class="sw" style="background:#c3c3c3"></span><span>Water that came and went</span>
+    <span class="sw" style="background:#b5e61d"></span><span>New water</span>
+  </div>
+
+  <h2>Floods in the news</h2>
+  <ul class="events" id="events"></ul>
+
+  <h2>What this means</h2>
+  <p>The lake story may still be true, just older or smaller than this test can see. Landsat starts in 1984, and IISc's work shows much of the loss came before that. A 30 m pixel also misses the narrow rajakaluves that connect lakes. The next step is digitising 1970s survey maps and the drain network.</p>
+  <p>For anyone building flood warnings, the signal that already works is terrain: start with the dips, then add rainfall.</p>
+
+  <footer class="small muted">
+    <p>By Neha Naveen. Water: EC JRC/Google, Global Surface Water 1984 to 2021. Elevation: Mapzen Terrarium tiles (SRTM). Flood spots: BBMP Storm Water Drain department list of 2020, via Citizen Matters. Basemap: CARTO, OpenStreetMap contributors.</p>
+    <p>A planning aid, not an official warning.</p>
+  </footer>
+</aside>
+<div id="map" role="region" aria-label="Map of Bengaluru flood spots and water history"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="data/points.js"></script>
+<script src="data/events.js"></script>
+<script src="data/point_metrics.js"></script>
+<script src="data/results.js"></script>
+<script>
+{
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const dark = () => document.documentElement.dataset.theme === 'dark' ||
+    (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+
+  const R = window.RESULTS;
+  if (R) {
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('s-dip', `${R.dip_hot}% vs ${R.dip_rand}%`);
+    set('e-dip-h', R.dip_hot + '%'); set('e-dip-r', R.dip_rand + '%');
+    document.getElementById('b-dip-h').style.width = R.dip_hot + '%';
+    document.getElementById('b-dip-r').style.width = R.dip_rand + '%';
+    set('s-water', `${R.water_500m_hot}% vs ${R.water_500m_rand}%`);
+  }
+
+  const map = L.map('map', {zoomControl: true, preferCanvas: true}).setView([12.97, 77.6], 11);
+  const light = L.tileLayer('https://{s}.basemap.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+    {maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap contributors &copy; CARTO'});
+  const darkBase = L.tileLayer('https://{s}.basemap.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    {maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap contributors &copy; CARTO'});
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    {maxZoom: 19, attribution: 'Imagery &copy; Esri'});
+  let base = dark() ? darkBase : light;
+  base.addTo(map);
+
+  const water = L.tileLayer('https://storage.googleapis.com/global-surface-water/tiles2021/transitions/{z}/{x}/{y}.png',
+    {maxNativeZoom: 13, maxZoom: 19, opacity: 0.9, className: 'water-tiles', attribution: 'Water: EC JRC/Google'}).addTo(map);
+
+  const M = window.SPOT_METRICS || {};
+  const spots = L.layerGroup();
+  for (const f of (window.FLOOD_SPOTS?.features || [])) {
+    const p = f.properties, [lon, lat] = f.geometry.coordinates, m = M[p.id];
+    const severe = p.severity === 'severe';
+    const marker = L.circleMarker([lat, lon], {
+      radius: severe ? 6 : 4.5, weight: 1.2, color: '#fff',
+      fillColor: severe ? '#c2410c' : '#f59e0b', fillOpacity: 0.95
+    });
+    let rows = `<tr><td>Zone</td><td>${esc(p.zone)}</td></tr><tr><td>BBMP rating</td><td>${esc(p.severity)}</td></tr>`;
+    if (m) rows += `<tr><td>Height vs. 500 m around</td><td>${m.rel_elev_m > 0 ? '+' : ''}${esc(m.rel_elev_m)} m</td></tr>
+      <tr><td>Nearest water since 1984</td><td>${m.dist_to_water_m >= 2000 ? 'over 2 km' : esc(Math.round(m.dist_to_water_m)) + ' m'}</td></tr>`;
+    marker.bindPopup(`<h3>${esc(p.name)}</h3><table>${rows}</table>${p.remarks ? `<p class="small" style="margin:8px 0 0">BBMP note: ${esc(p.remarks)}</p>` : ''}`);
+    spots.addLayer(marker);
+  }
+  spots.addTo(map);
+  const pts = (window.FLOOD_SPOTS?.features || []).map(f => [f.geometry.coordinates[1], f.geometry.coordinates[0]]);
+  if (pts.length) map.fitBounds(pts, {padding: [24, 24]});
+
+  const events = L.layerGroup(), list = document.getElementById('events');
+  (window.FLOOD_EVENTS || []).forEach((e, i) => {
+    const icon = L.divIcon({className: 'ev-icon', html: String(i + 1), iconSize: [22, 22]});
+    const mk = L.marker([e.latitude, e.longitude], {icon, keyboard: false})
+      .bindPopup(`<h3>${esc(e.event)} (${esc(e.date)})</h3><p style="margin:0 0 6px">${esc(e.what_happened)}.</p>
+        <p class="small" style="margin:0">Location: ${esc(e.coord_precision)}. <a href="${esc(e.source)}" target="_blank" rel="noopener">Source</a></p>`);
+    events.addLayer(mk);
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = `<strong>${i + 1}. ${esc(e.event)}</strong><span>${esc(e.date)} · ${esc(e.area)}</span>`;
+    b.addEventListener('click', () => {
+      if (!map.hasLayer(events)) { events.addTo(map); document.getElementById('t-events').checked = true; }
+      map.flyTo([e.latitude, e.longitude], 15, {duration: 0.8}); mk.openPopup();
+    });
+    li.appendChild(b); list.appendChild(li);
+  });
+  events.addTo(map);
+
+  const toggle = (id, layer) => document.getElementById(id).addEventListener('change', ev =>
+    ev.target.checked ? layer.addTo(map) : map.removeLayer(layer));
+  toggle('t-spots', spots); toggle('t-water', water); toggle('t-events', events);
+  document.getElementById('t-sat').addEventListener('change', ev => {
+    map.removeLayer(base);
+    base = ev.target.checked ? sat : (dark() ? darkBase : light);
+    base.addTo(map); base.bringToBack();
+  });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) map.options.zoomAnimation = false;
+}
+</script>
+</body>
+</html>
