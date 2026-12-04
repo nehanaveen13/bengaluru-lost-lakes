@@ -8,12 +8,12 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Public+Sans:wght@400;500;700&display=swap">
 <style>
 /* VOICE: a calm field guide; plain words, one finding at a time.
    IDEA: a monsoon field notebook laid on the city map: four pages you turn, then free exploring.
    PICTURE: the full-bleed map, recoloured so water is lake blue, lost water is ochre, flood spots are monsoon plum.
-   COLOUR and TYPE: rain-washed grey paper, lake blue, ochre, plum; Familjen Grotesk for headings, Atkinson Hyperlegible for reading.
+   COLOUR and TYPE: rain-washed grey paper, lake blue, ochre, plum; Familjen Grotesk for headings, Public Sans for reading.
    LAYOUT: map fills the screen; a floating notebook on the left (a bottom sheet on phones); the legend follows the page you are on. */
 :root{color-scheme:light dark;
   --paper:light-dark(#eef2f3,#0d181d);--surface:light-dark(#ffffff,#142229);--ink:light-dark(#13232b,#e4edf0);
@@ -26,7 +26,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
 #map{position:fixed;inset:0;background:var(--paper)}
 h1,h2,.num{font-family:"Familjen Grotesk",system-ui,sans-serif}
 button,input{font:inherit;color:inherit}
