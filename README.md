@@ -91,7 +91,7 @@ docs/       the live map (served by GitHub Pages)
 - Terrarium elevation tiles (Mapzen, AWS Open Data), from SRTM in this region
 - Ramachandra, T.V. et al., IISc Energy and Wetlands Research Group: [Decaying lakes of Bengaluru](https://wgbis.ces.iisc.ac.in/energy/water/paper/Decaying_lakes_of_Bengaluru/) and [Koramangala floods: causes (ENVIS TR 131, 2017)](https://wgbis.ces.iisc.ac.in/energy/water/paper/ETR131/section2.html)
 - Flood events on the map: linked news reports in [data/flood_events.csv](data/flood_events.csv)
-- Basemap: CARTO, OpenStreetMap contributors
+- Basemap: Esri Light and Dark Gray Canvas (Esri, HERE, Garmin, OpenStreetMap contributors)
 
 Related work: [urban-flood-ml](https://github.com/agambear25/urban-flood-ml) maps flood-prone areas across four Indian cities with satellite radar and machine learning.
 

@@ -113,7 +113,7 @@ footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
   <p>For anyone building flood warnings, the signal that already works is terrain: start with the dips, then add rainfall.</p>
 
   <footer class="small muted">
-    <p>By Neha Naveen. Water: EC JRC/Google, Global Surface Water 1984 to 2021. Elevation: Mapzen Terrarium tiles (SRTM). Flood spots: BBMP Storm Water Drain department list of 2020, via Citizen Matters. Basemap: CARTO, OpenStreetMap contributors.</p>
+    <p>By Neha Naveen. Water: EC JRC/Google, Global Surface Water 1984 to 2021. Elevation: Mapzen Terrarium tiles (SRTM). Flood spots: BBMP Storm Water Drain department list of 2020, via Citizen Matters. Basemap: Esri, HERE, Garmin, OpenStreetMap contributors.</p>
     <p>A planning aid, not an official warning.</p>
   </footer>
 </aside>
@@ -141,10 +141,12 @@ footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
   }
 
   const map = L.map('map', {zoomControl: true, preferCanvas: true}).setView([12.97, 77.6], 11);
-  const light = L.tileLayer('https://{s}.basemap.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    {maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap contributors &copy; CARTO'});
-  const darkBase = L.tileLayer('https://{s}.basemap.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    {maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap contributors &copy; CARTO'});
+  const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+  const credit = 'Basemap: Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
+  const light = L.tileLayer(esri + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    {maxZoom: 19, maxNativeZoom: 16, attribution: credit});
+  const darkBase = L.tileLayer(esri + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    {maxZoom: 19, maxNativeZoom: 16, attribution: credit});
   const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     {maxZoom: 19, attribution: 'Imagery &copy; Esri'});
   let base = dark() ? darkBase : light;
