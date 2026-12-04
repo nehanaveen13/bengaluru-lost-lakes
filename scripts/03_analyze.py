@@ -4,7 +4,7 @@ Step 3: are BBMP's flood spots more likely to sit on old water than a random spo
 Reads   outputs/point_metrics.csv  (from step 2)
 Writes  outputs/results.md         (the numbers, in plain language)
         outputs/charts/*.png       (two charts for the README)
-        docs/data/results.js     (headline numbers for the map)
+        docs/data/results.js, docs/data/random.js     (headline numbers for the map)
 
 The comparison is flood spots vs 1,000 random spots across the same part of the
 city. Spots sitting on water that still exists today are dropped from both groups,
@@ -102,6 +102,10 @@ def main():
         "dip_hot": round(dip_h), "dip_rand": round(dip_r),
         "median_rel_elev_hot_m": round(e_h, 1), "median_rel_elev_rand_m": round(e_r, 1),
     }, indent=2) + ";\n")
+
+    # random baseline spots for the map's "The test" step
+    (ROOT / "docs" / "data" / "random.js").write_text("window.RANDOM_SPOTS = " + json.dumps(
+        [[round(a, 5), round(b, 5)] for a, b in zip(r["latitude"], r["longitude"])], separators=(",", ":")) + ";\n")
 
     CHARTS.mkdir(parents=True, exist_ok=True)
 
