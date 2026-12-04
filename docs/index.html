@@ -214,6 +214,7 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
 <script src="data/results.js"></script>
 <script src="data/random.js"></script>
 <script src="data/lost_lakes.js"></script>
+<script src="data/city.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -236,7 +237,7 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
   }
 
   // ---------- map ----------
-  const map = L.map('map', {zoomControl: false, preferCanvas: true, attributionControl: true});
+  const map = L.map('map', {zoomControl: false, preferCanvas: true, attributionControl: true, zoomSnap: 0.25});
   L.control.zoom({position: 'topright'}).addTo(map);
   const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
   const credit = 'Basemap: Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
@@ -288,6 +289,22 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
     }
   });
   const water = new WaterLayer({maxZoom: 19, attribution: 'Water: EC JRC/Google'}).addTo(map);
+
+  // City limits: dim everything outside BBMP's boundary and draw its edge
+  const CITY = (window.CITY_BOUNDARY || []).map(([lo, la]) => [la, lo]);
+  map.createPane('mask'); map.getPane('mask').style.zIndex = 350; map.getPane('mask').style.pointerEvents = 'none';
+  const maskRenderer = L.svg({pane: 'mask'});
+  let mask, edge;
+  const drawCity = () => {
+    if (!CITY.length) return;
+    if (mask) { map.removeLayer(mask); map.removeLayer(edge); }
+    const world = [[-85, -180], [-85, 180], [85, 180], [85, -180]];
+    mask = L.polygon([world, CITY], {pane: 'mask', renderer: maskRenderer, interactive: false, stroke: false,
+      fillColor: css('--paper'), fillOpacity: isDark() ? .72 : .66}).addTo(map);
+    edge = L.polygon(CITY, {pane: 'mask', renderer: maskRenderer, interactive: false, fill: false,
+      color: css('--ink'), weight: 2, opacity: .7}).addTo(map);
+  };
+  drawCity();
 
   // Flood spots
   const M = window.SPOT_METRICS || {};
@@ -350,11 +367,13 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
   // ---------- legend ----------
   const legends = {
     water: `<div class="t">Water since 1984</div><div class="k">
+      <span class="sw" style="background:none;border:2px solid var(--ink);opacity:.7"></span><span>City limits (BBMP)</span>
       <span class="sw" style="background:var(--lake)"></span><span>Still there</span>
       <span class="sw" style="background:var(--lost)"></span><span>Disappeared</span>
       <span class="sw" style="background:var(--came)"></span><span>Came and went</span>
       <span class="ring"></span><span>Lake built over (named)</span></div>`,
     test: `<div class="t">Compared</div><div class="k">
+      <span class="sw" style="background:none;border:2px solid var(--ink);opacity:.7"></span><span>City limits (BBMP)</span>
       <span class="dt" style="background:var(--spot)"></span><span>BBMP flood spot</span>
       <span class="dt" style="background:var(--rand);width:8px;height:8px"></span><span>Random spot</span>
       <span class="sw" style="background:var(--lake)"></span><span>Water still there</span>
@@ -367,7 +386,7 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
   };
 
   // ---------- steps ----------
-  const bounds = L.latLngBounds(feats.map(s => [s.lat, s.lon]));
+  const bounds = CITY.length ? L.latLngBounds(CITY) : L.latLngBounds(feats.map(s => [s.lat, s.lon]));
   const pad = () => narrow() ? {paddingTopLeft: [20, 70], paddingBottomRight: [20, innerHeight * .52 + 10]} : {paddingTopLeft: [440, 30], paddingBottomRight: [30, 30]};
   const go = (fn) => calm ? fn(false) : fn(true);
   const show = (layer, on) => on ? (map.hasLayer(layer) || layer.addTo(map)) : map.removeLayer(layer);
@@ -380,7 +399,7 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
   };
   const steps = [
     () => { show(water, true); water.setOpacity(1); show(spotLayer, false); show(randLayer, false); show(evLayer, false); show(lakeLayer, true);
-      $('legend').innerHTML = legends.water; go(a => map.fitBounds(bounds.pad(.25), {...pad(), animate: a})); },
+      $('legend').innerHTML = legends.water; go(a => map.fitBounds(bounds.pad(.08), {...pad(), animate: a})); },
     () => { show(water, true); water.setOpacity(.75); show(randLayer, true); show(spotLayer, true); styleSpots('plain'); show(evLayer, false); show(lakeLayer, true);
       $('legend').innerHTML = legends.test; go(a => map.fitBounds(bounds, {...pad(), animate: a})); },
     () => { show(water, true); water.setOpacity(.35); show(randLayer, false); show(spotLayer, true); styleSpots('dip'); show(evLayer, false); show(lakeLayer, true);
@@ -479,10 +498,10 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     setWaterColours(); water.redraw();
     if ($('satBtn').getAttribute('aria-pressed') !== 'true') { map.removeLayer(base); base = isDark() ? bases.dark : bases.light; base.addTo(map); base.bringToBack(); }
-    styleSpots(cur >= 2 ? 'dip' : 'plain');
+    styleSpots(cur >= 2 ? 'dip' : 'plain'); drawCity();
   });
 
-  map.fitBounds(bounds.pad(.25), {...pad(), animate: false});
+  map.fitBounds(bounds.pad(.08), {...pad(), animate: false});
   setStep(0);
 }
 </script>

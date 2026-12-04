@@ -52,6 +52,7 @@ If you were building flood alerts for Bengaluru residents, this suggests:
 | 2 | `scripts/02_sample_water_history.py` | For each clean flood spot and 1,000 random spots inside the same area, reads 40 years of water history and terrain around the spot. No account needed. |
 | 3 | `scripts/03_analyze.py` | Compares flood spots with random spots, runs the significance tests, draws the charts. |
 | 4 | `scripts/04_lost_lakes.py` | Places 11 named lost lakes on the map and measures the distance to the nearest flood spots. |
+| 5 | `scripts/05_city_boundary.py` | Merges BBMP's 243 ward outlines into the city limits drawn on the map. |
 
 ```bash
 pip install -r requirements.txt
@@ -59,6 +60,7 @@ python scripts/01_clean_points.py
 python scripts/02_sample_water_history.py   # downloads public map tiles, takes a few minutes
 python scripts/03_analyze.py
 python scripts/04_lost_lakes.py
+python scripts/05_city_boundary.py   # needs shapely
 ```
 
 Optional: `scripts/optional_earth_engine_check.py` reruns step 2 on Google Earth Engine at the data's native 30 m resolution (needs a free Earth Engine account).
@@ -95,6 +97,7 @@ docs/       the live map (served by GitHub Pages)
 - Terrarium elevation tiles (Mapzen, AWS Open Data), from SRTM in this region
 - Ramachandra, T.V. et al., IISc Energy and Wetlands Research Group: [Decaying lakes of Bengaluru](https://wgbis.ces.iisc.ac.in/energy/water/paper/Decaying_lakes_of_Bengaluru/) and [Koramangala floods: causes (ENVIS TR 131, 2017)](https://wgbis.ces.iisc.ac.in/energy/water/paper/ETR131/section2.html)
 - Lost lakes and what stands on them: [The News Minute](https://www.thenewsminute.com/article/lost-lakes-bengaluru-majestic-bus-stand-stadiums-they-all-have-one-thing-common-44005) (from the Karnataka environment department's records), [Asianet Newsable](https://newsable.asianetnews.com/south/why-bengaluru-drowns-in-every-rainy-season), Unnikrishnan and Nagendra, [The Lost Lakes of Bangalore](https://www.environmentandsociety.org/arcadia/lost-lakes-bangalore) (2018). Pins sit on today's landmarks, so locations are approximate.
+- City limits: BBMP ward boundaries from [DataMeet Municipal Spatial Data](https://github.com/datameet/Municipal_Spatial_Data)
 - Flood events on the map: linked news reports in [data/flood_events.csv](data/flood_events.csv)
 - Basemap: Esri Light and Dark Gray Canvas (Esri, HERE, Garmin, OpenStreetMap contributors)
 
