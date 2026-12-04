@@ -402,14 +402,14 @@ label.lg{cursor:pointer}
       washTile(sz, Math.floor(c.x / k), Math.floor(c.y / k)).then(alpha => {
         if (alpha) {
           const src = document.createElement('canvas'); src.width = src.height = 256;
-          const g = src.getContext('2d'), d = g.createImageData(256, 256), col = rgb('--spot');
-          for (let i = 0; i < 65536; i++) { d.data[i * 4] = col[0]; d.data[i * 4 + 1] = col[1]; d.data[i * 4 + 2] = col[2]; d.data[i * 4 + 3] = alpha[i]; }
+          const g = src.getContext('2d'), d = g.createImageData(256, 256), col = rgb('--spot'), f = isDark() ? 0.8 : 1;
+          for (let i = 0; i < 65536; i++) { d.data[i * 4] = col[0]; d.data[i * 4 + 1] = col[1]; d.data[i * 4 + 2] = col[2]; d.data[i * 4 + 3] = alpha[i] * f; }
           g.putImageData(d, 0, 0);
           const out = t.getContext('2d'); out.imageSmoothingQuality = 'high';
           out.drawImage(src, (c.x % k) * s, (c.y % k) * s, s, s, 0, 0, 256, 256);
         }
         done(null, t);
-      }).catch(() => done(null, t));
+      }).catch(e => { console.error('low-ground tile failed', e); done(null, t); });
       return t;
     }
   }))({pane: 'wash', maxZoom: 19, attribution: 'Elevation: Mapzen Terrarium'});
@@ -451,7 +451,7 @@ label.lg{cursor:pointer}
   const tipOpts = off => ({className: 'tip', direction: 'top', offset: [0, off], opacity: 1});
   const side = v => v < 0 ? 'below' : v > 0 ? 'above' : 'level with';
   spots.forEach((s, i) => {
-    const mk = L.circleMarker([s.lat, s.lon], {radius: spotR(s), weight: 1.5, fillOpacity: 0.95});
+    const mk = L.circleMarker([s.lat, s.lon], {radius: spotR(s), weight: 1.5, fillOpacity: 1});
     mk.bindTooltip(`<b>${esc(s.name)}</b>${esc(height(s.rel, 'the land around it'))}`, tipOpts(-6));
     mk.bindPopup(() => {
       const el = document.createElement('div'); el.className = 'pop';
@@ -467,8 +467,8 @@ label.lg{cursor:pointer}
   });
   const randLayer = L.layerGroup(D.random.map(r => L.circleMarker([r[0], r[1]], {radius: 2.5, stroke: false, fillOpacity: 0.6, interactive: false})));
   const paint = () => {
-    const spot = css('--spot'), surf = css('--surface'), rand = css('--rand');
-    markers.forEach(m => m.setStyle({fillColor: spot, color: surf}));
+    const spot = css('--spot'), rand = css('--rand');
+    markers.forEach(m => m.setStyle({fillColor: spot, color: '#fff'}));
     randLayer.eachLayer(m => m.setStyle({fillColor: rand}));
     halo.setStyle({color: css('--ink')});
   };
@@ -543,7 +543,7 @@ label.lg{cursor:pointer}
 
   // ---------- map key, which doubles as layer switches on the last step ----------
   const LAYERS = {
-    spots: {layer: spotLayer, rows: [['<span class="dt" style="background:var(--spot);box-shadow:0 0 0 1.5px var(--surface),0 0 0 2.5px var(--line)"></span>', 'BBMP flood spot (larger: rated severe)']]},
+    spots: {layer: spotLayer, rows: [['<span class="dt" style="background:var(--spot);box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px var(--line)"></span>', 'BBMP flood spot (larger: rated severe)']]},
     random: {layer: randLayer, rows: [['<span class="dt" style="background:var(--rand);width:7px;height:7px"></span>', 'Random point']]},
     wash: {layer: wash, rows: [['<span class="sw" style="background:var(--spot);opacity:.45"></span>', 'Low ground (below the land within 1 km)']]},
     water: {layer: water, rows: [['<span class="sw" style="background:var(--lake)"></span>', 'Water, still there'], ['<span class="sw" style="background:var(--lost)"></span>', 'Water, gone since 1984'], ['<span class="sw" style="background:var(--came)"></span>', 'Water, came and went']]},
@@ -682,7 +682,8 @@ label.lg{cursor:pointer}
   // ---------- satellite view, phone sheet, theme ----------
   $('satBtn').addEventListener('click', e => { sat = !sat; e.currentTarget.setAttribute('aria-pressed', sat); setBase(); });
   $('handle').addEventListener('click', () => $('sheet').classList.toggle('min'));
-  const retheme = () => { setWaterCol(); water.redraw(); wash.redraw(); setBase(); paint(); drawCity(); };
+  const refresh = l => { if (map.hasLayer(l)) { map.removeLayer(l); l.addTo(map); } };   // redraw() mishandles fractional zooms
+  const retheme = () => { setWaterCol(); refresh(water); refresh(wash); setBase(); paint(); drawCity(); };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
   new MutationObserver(retheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 

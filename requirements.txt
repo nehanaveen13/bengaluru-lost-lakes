@@ -4,6 +4,4 @@ requests>=2.31
 pillow>=10.0
 matplotlib>=3.7
 scipy>=1.10
-# optional, only for scripts/optional_earth_engine_check.py
-# earthengine-api>=1.0
-# shapely>=2.0   (only for scripts/05_city_boundary.py)
+shapely>=2.0

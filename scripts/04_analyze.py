@@ -82,11 +82,13 @@ def dot_histogram(ax, hot, rand, lo, hi, step, title, xlabel, fmt, marks):
         ys += list(np.arange(n) + 0.5)
     top = max(hb.max(), expect.max())
     ax.scatter(xs, ys, s=max(6, 1900 / top / max(nb / 30, 1)), color=SPOT, edgecolor="white", lw=0.5, zorder=3)
-    for x, label, colour, level in marks:
+    lo_mark = min(m[0] for m in marks)
+    for x, label, colour in marks:      # the lower value is labelled on its left, the higher on its right
+        left = x == lo_mark
         ax.axvline(x, color=colour, lw=1.3, ls=(0, (4, 3)), zorder=2)
-        ax.text(x, top * level, f" {label} ", color=INK, fontsize=9, ha="left", va="center",
-                bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
-    ax.set_ylim(0, top * 1.12)
+        ax.text(x, top * 1.07, f"{label} " if left else f" {label}", color=INK, fontsize=9,
+                ha="right" if left else "left", va="center")
+    ax.set_ylim(0, top * 1.14)
     ax.set_xlim(lo, hi)
     ax.set_yticks([])
     ax.xaxis.set_major_formatter(plt.FuncFormatter(fmt))
@@ -95,10 +97,11 @@ def dot_histogram(ax, hot, rand, lo, hi, step, title, xlabel, fmt, marks):
     for s in ("top", "right", "left"):
         ax.spines[s].set_visible(False)
     ax.spines["bottom"].set_color("#c9d3d7")
-    ax.set_title(title, loc="left", fontsize=13, fontweight="bold", color=INK, pad=12)
+    ax.set_title(title, loc="left", fontsize=13, fontweight="bold", color=INK, pad=30)
     ax.scatter([], [], s=28, color=SPOT, label="BBMP flood spots (one dot each)")
-    ax.fill_between([], [], color=RAND, alpha=0.4, label="Where the dots would stack if flood spots were like random points")
-    ax.legend(frameon=False, fontsize=8.5, loc="upper right", labelcolor=INK, handletextpad=0.5)
+    ax.fill_between([], [], color=RAND, alpha=0.4, label="Where the dots would stack if flood spots were spread like random points")
+    ax.legend(frameon=False, fontsize=8.5, loc="lower left", bbox_to_anchor=(-0.01, 1.0), ncol=2, labelcolor=MUTED,
+              handletextpad=0.5, columnspacing=1.6, borderaxespad=0)
 
 
 def main():
@@ -220,8 +223,8 @@ def main():
     dot_histogram(ax, h["rel_500"], c["rel_500"], -16, 16, 1,
                   "Flood spots sit lower than their surroundings", "Height compared with the land within 500 m",
                   lambda v, _: "level" if v == 0 else f"{v:+.0f} m",
-                  [(R["rel_median"]["hot"], f"typical flood spot {R['rel_median']['hot']:+.1f} m", SPOT, 1.04),
-                   (R["rel_median"]["city"], f"typical random point {R['rel_median']['city']:+.1f} m", RAND, 0.9)])
+                  [(R["rel_median"]["hot"], f"typical flood spot {R['rel_median']['hot']:+.1f} m", SPOT),
+                   (R["rel_median"]["city"], f"typical random point {R['rel_median']['city']:+.1f} m", RAND)])
     fig.tight_layout()
     fig.savefig(CHARTS / "height_vs_surroundings.png", dpi=170)
     plt.close(fig)
@@ -230,8 +233,8 @@ def main():
     dot_histogram(ax, h["dist_to_water_m"].clip(upper=1999), c["dist_to_water_m"].clip(upper=1999), 0, 2000, 100,
                   "Flood spots are no closer to old or current lakes", "Distance to the nearest water seen since 1984",
                   lambda v, _: "0" if v == 0 else f"{v / 1000:g} km",
-                  [(R["dist_median"]["hot"], f"typical flood spot {P(R['dist_median']['hot'])} m", SPOT, 1.04),
-                   (R["dist_median"]["city"], f"typical random point {P(R['dist_median']['city'])} m", RAND, 0.9)])
+                  [(R["dist_median"]["hot"], f"typical flood spot {P(R['dist_median']['hot'])} m", SPOT),
+                   (R["dist_median"]["city"], f"typical random point {P(R['dist_median']['city'])} m", RAND)])
     fig.tight_layout()
     fig.savefig(CHARTS / "distance_to_water.png", dpi=170)
     plt.close(fig)
