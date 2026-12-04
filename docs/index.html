@@ -353,9 +353,10 @@ label.lg{cursor:pointer}
     }
   }))({pane: 'water', maxZoom: 19, attribution: 'Water: EC JRC/Google'});
 
-  // Low ground: for every pixel, the average height within 150 m minus the average within 1 km.
+  // Low ground: for every pixel, the average height within about 60 m minus the average within 1 km.
   // Worked out in the browser at the zoom you are looking at, down to zoom 13 (about 19 m per pixel),
-  // which is as fine as the 30 m elevation data underneath goes.
+  // which is as fine as the 30 m elevation data underneath goes. Zoomed in past that, each cell is
+  // drawn as a crisp square rather than blurred, so the grid you see is the grid that was measured.
   const heights = new Map();
   const heightTile = (z, x, y) => {
     const k = z + '/' + x + '/' + y;
@@ -385,7 +386,7 @@ label.lg{cursor:pointer}
           S[(gy + 1) * (N + 1) + gx + 1] = S[gy * (N + 1) + gx + 1] + row;
         }
       }
-      const mpp = M.MPP * 2 ** (13 - z), a = Math.max(1, Math.round(150 / mpp)), b = Math.min(250, Math.max(a + 2, Math.round(1000 / mpp)));
+      const mpp = M.MPP * 2 ** (13 - z), a = Math.max(1, Math.round(60 / mpp)), b = Math.min(250, Math.max(a + 2, Math.round(1000 / mpp)));
       const mean = (x, y, r) => (S[(y + r + 1) * (N + 1) + x + r + 1] - S[(y - r) * (N + 1) + x + r + 1] - S[(y + r + 1) * (N + 1) + x - r] + S[(y - r) * (N + 1) + x - r]) / ((2 * r + 1) ** 2);
       const out = new Uint8ClampedArray(65536);
       for (let py = 0; py < 256; py++) for (let px = 0; px < 256; px++) {
@@ -406,7 +407,7 @@ label.lg{cursor:pointer}
           const g = src.getContext('2d'), d = g.createImageData(256, 256), col = rgb('--spot'), f = isDark() ? 0.8 : 1;
           for (let i = 0; i < 65536; i++) { d.data[i * 4] = col[0]; d.data[i * 4 + 1] = col[1]; d.data[i * 4 + 2] = col[2]; d.data[i * 4 + 3] = alpha[i] * f; }
           g.putImageData(d, 0, 0);
-          const out = t.getContext('2d'); out.imageSmoothingQuality = 'high';
+          const out = t.getContext('2d'); out.imageSmoothingEnabled = k < 4; out.imageSmoothingQuality = 'high';
           out.drawImage(src, (c.x % k) * s, (c.y % k) * s, s, s, 0, 0, 256, 256);
         }
         done(null, t);

@@ -95,7 +95,7 @@ No Python? [docs/tools/measure.html](https://nehanaveen13.github.io/bengaluru-lo
 
 - *Water nearby*: any pixel within 150 m or 500 m that Landsat saw as water at any time from 1984 to 2021 (JRC Global Surface Water, "transitions" layer).
 - *Height vs. surroundings*: the point's elevation minus the average elevation within 500 m. Negative means a dip. Also computed for 250 m and 1 km.
-- *Low ground on the map*: the average elevation within 150 m minus the average within 1 km, worked out in the browser for every pixel at the zoom you are looking at, down to about 19 m per pixel (the 30 m elevation data goes no finer).
+- *Low ground on the map*: the average elevation within about 60 m minus the average within 1 km, worked out in the browser for every pixel at the zoom you are looking at, down to about 19 m per pixel (the 30 m elevation data goes no finer). Zoom in far enough and you see the individual cells.
 - *Fair baseline*: random points are drawn inside BBMP's limits with a fixed seed. Points sitting on water that still exists are dropped from every group.
 
 ## Limits
