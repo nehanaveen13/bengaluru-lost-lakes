@@ -56,7 +56,7 @@ Read plainly: a lost tank marks low ground, and low ground floods whether or not
 
 **Does it look right?** Seven of eleven lost lakes named in news reports turn up at the right place and read as gone: Dharmambudhi, Sampangi, Challaghatta, Domlur, Akkitimmanahalli, Kadugondanahalli and Nagashettihalli. Ulsoor, Hebbal, Bellandur, Madiwala and Varthur read as still there. One of the eight flood spots found standing on a lost bed is BBMP's "ST Bed Koramangala", a layout named after the tank bed it was built on.
 
-No Python or GIS needed to redo it: [docs/tools/oldlakes.html](https://nehanaveen13.github.io/bengaluru-lost-lakes/tools/oldlakes.html) rebuilds the whole layer in a browser in about three minutes. On the live map, the **1915 map** button lays the two central sheets under the city so you can compare the outlines with the print.
+No Python or GIS needed to redo it: [docs/tools/oldlakes.html](https://nehanaveen13.github.io/bengaluru-lost-lakes/tools/oldlakes.html) rebuilds the whole layer in a browser in about three minutes (run on the published site, it gave back the committed file character for character, apart from the OpenStreetMap timestamp). On the live map, the **1915 map** button lays the six sheets under the city so you can compare the outlines with the print.
 
 ## Does the valley finding hold up?
 
