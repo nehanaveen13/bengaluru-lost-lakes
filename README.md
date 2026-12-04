@@ -6,6 +6,8 @@ In 1915 the Survey of India mapped Bengaluru at an inch to the mile and drew eve
 
 **[Open the live map](https://nehanaveen13.github.io/bengaluru-lost-lakes/)**, or start with **[the tour of nine lost lakes](https://nehanaveen13.github.io/bengaluru-lost-lakes/#tour)**: each stop splits the map between the 1915 sheet and today's satellite view.
 
+[![The tour at its first stop: the 1915 sheet shows Dharmambudhi tank holding water, and across the divider the same outline lies over today's Majestic bus station](docs/tour.jpg)](https://nehanaveen13.github.io/bengaluru-lost-lakes/#tour)
+
 [![The map: tanks from the 1915 survey sheets drawn over Bengaluru, lost ones in ochre and surviving ones in blue](docs/preview.jpg)](https://nehanaveen13.github.io/bengaluru-lost-lakes/)
 
 ## What it found
