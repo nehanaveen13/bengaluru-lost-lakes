@@ -689,6 +689,63 @@
         geometry: {type: 'Polygon', coordinates: [L.ring.concat([L.ring[0]]).map(p => [r5(p[1]), r5(p[0])])]}}))};
   }
 
+  // Lakes the sheet names in print that the rules cannot see, traced by hand on the same scan.
+  // Rings are [latitude, longitude] after the datum shift. Kept apart from the machine-read
+  // file so it stays clear which outlines a person drew.
+  const HAND = [
+    {id: 'H01', printed: 'Shule Tank', sheet: 'H9', year: 1915,
+      note: 'Only the water printed on the sheet is traced, about a third of a hectare, too small for the rules. Its dry bed is not outlined clearly enough to follow.',
+      ring: [[12.96783, 77.61208], [12.96797, 77.61225], [12.96798, 77.6125], [12.96786, 77.61271], [12.96766, 77.61275], [12.96748, 77.61261], [12.96741, 77.61236], [12.96751, 77.61215]]}
+  ];
+  // How much of a ring is water today: the same two tests the machine-read lakes get, on a 5 m grid.
+  function judge(ring, cls, osm) {
+    let la0 = 90, la1 = -90, lo0 = 180, lo1 = -180, A = 0, sy = 0, sx = 0;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const p = ring[i], q = ring[j];
+      A += q[1] * 108500 * p[0] * 110620 - p[1] * 108500 * q[0] * 110620;
+      la0 = Math.min(la0, p[0]); la1 = Math.max(la1, p[0]); lo0 = Math.min(lo0, p[1]); lo1 = Math.max(lo1, p[1]); sy += p[0]; sx += p[1];
+    }
+    const near = osm.polys.filter(o => o.la1 >= la0 && o.lo1 >= lo0 && o.la0 <= la1 && o.lo0 <= lo1), hits = new Map();
+    let n = 0, sat = 0, satLost = 0, inOsm = 0, now = 0;
+    for (let lat = la0; lat <= la1; lat += 5 / 110620) for (let lon = lo0; lon <= lo1; lon += 5 / 108500) {
+      if (!inRing(ring, lat, lon)) continue;
+      const g = gpx(lat, lon), c = cls(g[0], g[1]), s = M.CURRENT.has(c);
+      let o = null;
+      for (const q of near) if (inRing(q.r, lat, lon)) { o = q; break; }
+      n++;
+      if (s) sat++; else if (M.LOST.has(c)) satLost++;
+      if (o) { inOsm++; if (o.name) hits.set(o.name, (hits.get(o.name) || 0) + 1); }
+      if (s || o) now++;
+    }
+    let name = '', best = 0;
+    for (const [k, v] of hits) if (v > best) { best = v; name = k; }
+    const f = v => Math.round(v / Math.max(1, n) * 100) / 100;
+    return {ha: Math.abs(A) / 2 / 1e4, lat: sy / ring.length, lon: sx / ring.length, n, sat: f(sat), satLost: f(satLost), osm: f(inOsm), now: f(now), name: best >= 0.05 * n ? name : ''};
+  }
+  // The hand-traced lakes as their own small file.
+  async function hand(log, osmReady) {
+    log = log || (() => {});
+    const r5 = v => Math.round(v * 1e5) / 1e5, pad = 0.005;
+    let s = 90, n = -90, w = 180, e = -180;
+    for (const h of HAND) for (const p of h.ring) { s = Math.min(s, p[0]); n = Math.max(n, p[0]); w = Math.min(w, p[1]); e = Math.max(e, p[1]); }
+    const box = {s: +(s - pad).toFixed(3), n: +(n + pad).toFixed(3), w: +(w - pad).toFixed(3), e: +(e + pad).toFixed(3)};
+    const cls = await waterGrid([box]), osm = osmReady || await osmWater(box);
+    log('OpenStreetMap water near the hand-traced lakes: ' + osm.polys.length + ' shapes from ' + osm.from);
+    const gj = {type: 'FeatureCollection',
+      properties: {source: 'Traced by hand on Survey of India one-inch sheets (1914-15) from Zenodo record 18140156 (CC BY 4.0): lakes the sheet names in print that the rules in oldlakes.js cannot see',
+        today: 'OpenStreetMap water bodies (ODbL) as of ' + osm.stamp + ' and JRC Global Surface Water 1984-2021'},
+      features: HAND.map((h, i) => {
+        const j = judge(h.ring, cls, osm);
+        return {type: 'Feature',
+          properties: {id: h.id, sheet: h.sheet, sheet_year: h.year, group: 9001 + i, area_ha: Math.round(j.ha * 10) / 10, drawn_as_water: 1, water_now: j.now, water_now_osm: j.osm,
+            water_now_satellite: j.sat, lost_since_1984_satellite: j.satLost, name_today: j.name, lat: r5(j.lat), lon: r5(j.lon), traced: 'by hand', printed_name: h.printed, note: h.note},
+          geometry: {type: 'Polygon', coordinates: [h.ring.concat([h.ring[0]]).map(p => [r5(p[1]), r5(p[0])])]}};
+      })};
+    const text = JSON.stringify(gj).replace('"features":[', '"features":[\n').replace(/\},\{"type":"Feature"/g, '},\n{"type":"Feature"').replace(/\]\}$/, '\n]}') + '\n';
+    const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
+    return {text, digest, lakes: gj.features.length};
+  }
+
   // The whole job: six sheets in, one lake file out.
   async function build(city, log) {
     log('Reading the archive index');
@@ -710,5 +767,5 @@
   }
 
   root.OldLakes = {RECORD, SHEETS, P, NOT_TANKS, build, assemble, pack, geojson, openArchive, loadBitmap, loadSheet, refineCorners, cornersOf, rectify, homography, dilate, erode, label, classify, findTanks,
-    trace, simplify, gpx, waterGrid, fitShift, median, osmWater, inRing, edgeDist};
+    trace, simplify, gpx, waterGrid, fitShift, median, osmWater, inRing, edgeDist, HAND, judge, hand};
 })(typeof window !== 'undefined' ? window : globalThis);
