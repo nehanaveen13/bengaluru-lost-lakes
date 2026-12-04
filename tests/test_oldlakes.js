@@ -1,5 +1,7 @@
 /* Checks on the tank finder (docs/tools/oldlakes.js), run on a made-up map sheet with known answers.
    Usage:  node tests/test_oldlakes.js */
+globalThis.window = globalThis;
+require('../docs/tools/measure.js');     // the satellite water classes the lake check uses
 require('../docs/tools/oldlakes.js');
 const O = globalThis.OldLakes;
 let failed = 0;
@@ -61,6 +63,15 @@ const body = pk.text.split(',')[10];
 let la = val(body.slice(0, 3)), lo = val(body.slice(3, 6)); const back = [[la, lo]];
 for (let i = 6; i < body.length; i += 4) { la += val(body.slice(i, i + 2)) - 2048; lo += val(body.slice(i + 2, i + 4)) - 2048; back.push([la, lo]); }
 check('packed outline decodes to the same points', back.every((p, i) => Math.abs(p[0] / 1e5 + 12.5 - sq[i][0]) < 1e-5 && Math.abs(p[1] / 1e5 + 77.2 - sq[i][1]) < 1e-5));
+
+// ---- hand-traced lakes get the same water-today check ----
+const plot = [[12.9, 77.6], [12.9, 77.601], [12.901, 77.601], [12.901, 77.6]];
+const half = {polys: [{r: [[12.8995, 77.5995], [12.8995, 77.6005], [12.9015, 77.6005], [12.9015, 77.5995]], la0: 12.8995, la1: 12.9015, lo0: 77.5995, lo1: 77.6005, name: 'Half Lake'}]};
+const jd = O.judge(plot, () => 0, half);
+check('a plot half inside a mapped lake reads as half water', Math.abs(jd.osm - 0.5) < 0.03 && Math.abs(jd.now - 0.5) < 0.03 && jd.name === 'Half Lake', 'osm ' + jd.osm + ', now ' + jd.now);
+check('its area comes out in hectares', Math.abs(jd.ha - 1.2) < 0.01, jd.ha.toFixed(3));
+check('with no water anywhere it reads as gone', O.judge(plot, () => 0, {polys: []}).now === 0);
+check('every hand-traced lake has a name, a sheet and a closed outline of its own', O.HAND.every(h => h.printed && O.SHEETS.some(s => s.id === h.sheet) && h.ring.length >= 4));
 
 console.log(failed ? failed + ' check(s) failed' : 'all checks passed');
 process.exit(failed ? 1 : 0);

@@ -8,13 +8,13 @@
     "matched": 5
   },
   "tanks": {
-    "n_all": 205,
-    "n_city": 154,
-    "area_city_ha": 2316.6,
-    "water_left_pct": 52.988,
+    "n_all": 206,
+    "n_city": 155,
+    "area_city_ha": 2316.9,
+    "water_left_pct": 52.981,
     "gone": {
-      "n": 50,
-      "ha": 481.1
+      "n": 51,
+      "ha": 481.4
     },
     "shrunk": {
       "n": 41,
@@ -24,8 +24,8 @@
       "n": 63,
       "ha": 1396.4
     },
-    "lost_n": 91,
-    "lost_pct": 59.091
+    "lost_n": 92,
+    "lost_pct": 59.355
   },
   "tank_bed": {
     "hot": 5.376,
@@ -49,11 +49,11 @@
     "city_n": 42
   },
   "losttank_500": {
-    "hot": 28.495,
-    "city": 18.661,
-    "p": 0.0037295571388269674,
-    "hot_n": 53,
-    "city_n": 184
+    "hot": 29.57,
+    "city": 18.763,
+    "p": 0.0014328873812612685,
+    "hot_n": 55,
+    "city_n": 185
   },
   "gonetank_150": {
     "hot": 6.452,
@@ -77,9 +77,9 @@
     "city_n": 94
   },
   "losttank_dist_median": {
-    "hot": 1015.0,
-    "city": 1148.5,
-    "p": 0.01159086089493924
+    "hot": 1012.5,
+    "city": 1139.5,
+    "p": 0.010690271252489274
   },
   "losttank_ratio_150": 2.146,
   "water_500": {
@@ -170,7 +170,7 @@
     "odds_per_m_lower_given_lake": 1.159,
     "odds_per_m_lo": 1.124,
     "odds_per_m_hi": 1.198,
-    "auc_lake": 0.558,
+    "auc_lake": 0.559,
     "auc_valley": 0.728,
     "auc_both": 0.728,
     "low_cut_m": -5.0,
@@ -204,9 +204,9 @@
     }
   },
   "tank_matched": {
-    "closer_pct": 55.429,
+    "closer_pct": 56.0,
     "n": 175,
-    "p": 0.17344372797398389
+    "p": 0.13033475483295046
   },
   "baseline": {
     "smooth_150_1000": {

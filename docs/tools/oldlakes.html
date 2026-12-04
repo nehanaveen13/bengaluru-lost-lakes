@@ -21,14 +21,14 @@
 <h1>Rebuild the 1915 lake layer in your browser</h1>
 <p>This page reads six Survey of India one-inch map sheets (printed in 1914 and 1915) straight from the <a href="https://zenodo.org/records/18140156">Old Survey of India Maps archive on Zenodo</a>, finds every tank drawn on them, moves the outlines onto today's coordinates and checks each one against present-day water. It writes <code>data/lakes_1915.geojson</code>.</p>
 <p><small>It downloads about 28 MB and takes two to four minutes, most of it waiting for the archive. Nothing is uploaded. The method is in <a href="oldlakes.js">oldlakes.js</a>.</small></p>
-<p><button id="go" type="button">Start</button> <a id="save" hidden download="lakes_1915.geojson">Save lakes_1915.geojson</a></p>
+<p><button id="go" type="button">Start</button> <a id="save" hidden download="lakes_1915.geojson">Save lakes_1915.geojson</a> <a id="saveHand" hidden download="lakes_1915_hand.geojson">Save lakes_1915_hand.geojson</a></p>
 <pre id="log" role="status"></pre>
 <p id="sum"></p>
 <main id="compact" hidden></main>
 
-<script src="../data/data.js?v=3"></script>
-<script src="measure.js?v=3"></script>
-<script src="oldlakes.js?v=3"></script>
+<script src="../data/data.js?v=4"></script>
+<script src="measure.js?v=4"></script>
+<script src="oldlakes.js?v=4"></script>
 <script>
 {
   const O = window.OldLakes, $ = id => document.getElementById(id);
@@ -40,8 +40,13 @@
     $('save').href = URL.createObjectURL(new Blob([out.text], {type: 'application/geo+json'})); $('save').hidden = false;
     $('sum').textContent = L.length + ' tanks, ' + Math.round(L.reduce((s, l) => s + l.ha, 0)) + ' ha. Under a tenth still water today: ' + L.filter(l => l.now < 0.1).length +
       '. Sheet fits (m east, north): ' + out.res.fits.map(f => f.sheet + ' ' + f.east + ', ' + f.north).join('; ') + '.';
+    // the few lakes traced by hand get the same water-today check and their own file
+    const hand = await O.hand(log, out.res.osmData);
+    $('saveHand').href = URL.createObjectURL(new Blob([hand.text], {type: 'application/geo+json'})); $('saveHand').hidden = false;
+    out.hand = hand;
     $('compact').hidden = false;
-    $('compact').innerHTML = '<p>geojson sha256 ' + out.digest + ' bytes ' + out.text.length + '</p><p>packed lines ' + out.pack.lines + ' hash ' + out.pack.hash + '</p><pre></pre>';
+    $('compact').innerHTML = '<p>geojson sha256 ' + out.digest + ' bytes ' + out.text.length + '</p><p>hand-traced: ' + hand.lakes + ' lake, sha256 ' + hand.digest + ' bytes ' + hand.text.length +
+      '</p><p>packed lines ' + out.pack.lines + ' hash ' + out.pack.hash + '</p><pre></pre>';
     $('compact').querySelector('pre').textContent = out.pack.text;
     log('Done in ' + Math.round((performance.now() - t0) / 1000) + ' seconds');
     window.__OLD = out;

@@ -5,8 +5,8 @@ Flood spots: **186**  |  Random points inside the city limits: **986**  |  Neigh
 
 ## A. The tanks of 1914-15
 
-Tanks read off the survey sheets inside the city limits: **154**, covering 2317 ha.
-Gone (under 10% still water): 50 tanks, 481 ha.  Shrunk (10 to 50%): 41, 439 ha.  Still there: 63, 1396 ha.
+Tanks read off the survey sheets inside the city limits: **155**, covering 2317 ha.
+Gone (under 10% still water): 51 tanks, 481 ha.  Shrunk (10 to 50%): 41, 439 ha.  Still there: 63, 1396 ha.
 By area, 53% of the 1915 tank surface is water today.
 
 | Question | BBMP flood spots | Random points | Difference |
@@ -14,11 +14,11 @@ By area, 53% of the 1915 tank surface is water today.
 | Stands inside the outline of a 1915 tank | 5% (10) | 3% (26) | p = 0.06 |
 | Stands inside a tank that is now gone or shrunk | 4% (8) | 1% (14) | p = 0.01 |
 | Within 150 m of a tank that is now gone or shrunk | 9% (17) | 4% (42) | p = 0.009 |
-| Within 500 m of a tank that is now gone or shrunk | 28% (53) | 19% (184) | p = 0.004 |
+| Within 500 m of a tank that is now gone or shrunk | 30% (55) | 19% (185) | p = 0.001 |
 | Within 150 m of a tank that is gone entirely | 6% (12) | 2% (20) | p = 0.002 |
 | Within 150 m of a tank that still holds water | 3% (6) | 5% (54) | p = 0.27 |
 | Within 150 m of any 1915 tank | 12% (23) | 10% (94) | p = 0.23 |
-| Median distance to the nearest gone or shrunk tank | 1015 m | 1149 m | p = 0.01 |
+| Median distance to the nearest gone or shrunk tank | 1013 m | 1140 m | p = 0.01 |
 
 ## B. The shape of the ground, and water seen by satellite since 1984
 
@@ -47,7 +47,7 @@ Tanks were built across valleys, so the two overlap. Each row asks what one is w
 | Everywhere else | 6% of 87 flood spots, 2% of 786 random points (p = 0.07) |
 | Among places beside a lost tank | flood spots sit -5.5 m, random points -5.5 m against the land within 1 km (p = 0.41) |
 | Among places away from one | flood spots -5.0 m, random points +0.5 m (p < 0.001) |
-| Neighbourhood controls | 55% of flood spots are closer to a lost tank than the typical point 300 to 1,500 m away (50% by chance; p = 0.17) |
+| Neighbourhood controls | 56% of flood spots are closer to a lost tank than the typical point 300 to 1,500 m away (50% by chance; p = 0.13) |
 
 ## Stress tests: does "flood spots sit in dips" survive?
 

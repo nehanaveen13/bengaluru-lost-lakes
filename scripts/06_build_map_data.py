@@ -1,7 +1,7 @@
 """
 Step 6: pack everything the map needs into one file.
 
-Reads   the cleaned flood spots, data/lakes_1915.geojson, outputs/lakes_1915.csv, outputs/point_metrics.csv,
+Reads   the cleaned flood spots, data/lakes_1915.geojson, data/lakes_1915_hand.geojson, outputs/lakes_1915.csv, outputs/point_metrics.csv,
         outputs/lake_metrics.csv, outputs/results.json, data/flood_events.csv, data/city_boundary.json
 Writes  docs/data/data.js
 
@@ -30,9 +30,10 @@ def main():
     # tanks: outline plus what the map says about each one
     info = pd.read_csv(ROOT / "outputs" / "lakes_1915.csv").set_index("id")
     gj = json.loads((ROOT / "data" / "lakes_1915.geojson").read_text())
+    by_hand = json.loads((ROOT / "data" / "lakes_1915_hand.geojson").read_text())
     spot_xy = [(pid, Point(clean.loc[pid, "longitude"] * MLON, clean.loc[pid, "latitude"] * MLAT)) for pid in hot.index]
     tanks, tank_of = [], {}
-    for f in gj["features"]:
+    for f in gj["features"] + by_hand["features"]:
         tid = f["properties"]["id"]
         r = info.loc[tid]
         ring = [[round(lat, 5), round(lon, 5)] for lon, lat in f["geometry"]["coordinates"][0][:-1]]
@@ -45,7 +46,8 @@ def main():
                       "ha": float(r["area_ha"]), "st": STATUS[r["status"]], "w": round(100 * float(r["water_now"])),
                       "wet": round(100 * float(r["drawn_as_water"])), "yr": int(r["sheet_year"]), "in": int(bool(r["in_city"])),
                       "c": [round(float(r["lat"]), 5), round(float(r["lon"]), 5)], "r": ring,
-                      "near": [d[0][1], int(round(d[0][0]))], "n150": sum(1 for x in d if x[0] <= 150)})
+                      "near": [d[0][1], int(round(d[0][0]))], "n150": sum(1 for x in d if x[0] <= 150),
+                      "hand": int(f["properties"].get("traced") == "by hand"), "t": int(r["tour"])})
 
     spots = []
     for pid, r in hot.iterrows():

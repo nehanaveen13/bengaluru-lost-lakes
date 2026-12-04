@@ -1,7 +1,8 @@
 """
 Step 4: the lakes of 1915, and how far every point is from one.
 
-Input:  data/lakes_1915.geojson  (made by docs/tools/oldlakes.html from Survey of India sheets)
+Input:  data/lakes_1915.geojson       (made by docs/tools/oldlakes.html from Survey of India sheets)
+        data/lakes_1915_hand.geojson  (lakes the sheet names in print that the rules cannot see, traced by hand)
         data/lost_lakes.csv      (eleven lost lakes named in news reports, used only as labels)
         outputs/point_metrics.csv
 Output: outputs/lakes_1915.csv   (one row per tank: size, status, name)
@@ -44,10 +45,11 @@ def status(water_now):
 
 def load_lakes():
     gj = json.loads((ROOT / "data" / "lakes_1915.geojson").read_text())
+    by_hand = json.loads((ROOT / "data" / "lakes_1915_hand.geojson").read_text())
     city = Polygon(json.loads((ROOT / "data" / "city_boundary.json").read_text()))
     rows = []
-    for f in gj["features"]:
-        p = f["properties"]
+    for f in gj["features"] + by_hand["features"]:
+        p = {"traced": "", **f["properties"]}
         g = shape(f["geometry"])
         if not g.is_valid:
             g = g.buffer(0)
@@ -65,13 +67,14 @@ def load_lakes():
     # Labels: today's name from OpenStreetMap, or the name a news report gives a lost lake.
     lakes["name"] = lakes.name_today.fillna("")
     lakes["now"] = ""
+    lakes["tour"] = -1          # position in the site's tour of named lost lakes
     named = pd.read_csv(ROOT / "data" / "lost_lakes.csv")
     for r in named.itertuples():
         pt = to_m(Point(r.longitude, r.latitude))
         d = lakes.geom_m.map(lambda g: g.distance(pt))
         i = d.idxmin()
         if d[i] <= NAME_WITHIN_M and lakes.at[i, "status"] != "still":
-            lakes.loc[lakes.group == lakes.at[i, "group"], ["name", "now"]] = [r.lake, r.now]
+            lakes.loc[lakes.group == lakes.at[i, "group"], ["name", "now", "tour"]] = [r.lake, r.now, r.Index]
     return lakes, gj.get("properties", {})
 
 
@@ -93,7 +96,7 @@ def main():
     out.to_csv(ROOT / "outputs" / "lake_metrics.csv", index=False)
 
     cols = ["id", "group", "sheet", "sheet_year", "lat", "lon", "area_ha", "drawn_as_water", "water_now", "water_now_osm",
-            "water_now_satellite", "lost_since_1984_satellite", "status", "name", "now", "in_city"]
+            "water_now_satellite", "lost_since_1984_satellite", "status", "name", "now", "in_city", "traced", "tour"]
     lakes[cols].to_csv(ROOT / "outputs" / "lakes_1915.csv", index=False)
 
     tanks = lakes.groupby("group").agg(area=("area_ha", "sum"), status=("status", "first"), in_city=("in_city", "max"))
@@ -103,6 +106,7 @@ def main():
         d = inside[inside.status == s]
         print(f"  {s:6s} {len(d):4d} tanks  {d.area.sum():7.0f} ha")
     print("named lost lakes matched:", sorted(set(lakes.name[lakes.now != ""])))
+    print("traced by hand:", list(lakes.id[lakes.traced != ""]))
     print("datum shift used (m):", meta.get("datum_shift_m"))
 
 

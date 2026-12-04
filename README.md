@@ -1,14 +1,16 @@
 # Bengaluru's lost lakes
 
-In 1915 the Survey of India mapped Bengaluru at an inch to the mile and drew every tank. This project reads those sheets again, lays each tank over today's city in its old outline, checks what became of it, and then tests the thing people say every monsoon: that the city floods where its lakes used to be.
+In 1915 the Survey of India mapped Bengaluru at an inch to the mile and drew every lake. This project reads those sheets again, lays each lake over today's city in its old outline, checks what became of it, and then tests the thing people say every monsoon: that the city floods where its lakes used to be.
 
-**[Open the live map](https://nehanaveen13.github.io/bengaluru-lost-lakes/)**
+**Tank or lake?** The same thing. Almost every lake in Bengaluru is man-made: a valley dammed with an earth bank to hold the monsoon. The old word for that is a tank (kere in Kannada), and it is the word printed on the 1915 sheets. The live map says "lake". This README says "tank" where it is talking about the old map.
+
+**[Open the live map](https://nehanaveen13.github.io/bengaluru-lost-lakes/)**, or start with **[the tour of nine lost lakes](https://nehanaveen13.github.io/bengaluru-lost-lakes/#tour)**: each stop splits the map between the 1915 sheet and today's satellite view.
 
 [![The map: tanks from the 1915 survey sheets drawn over Bengaluru, lost ones in ochre and surviving ones in blue](docs/preview.jpg)](https://nehanaveen13.github.io/bengaluru-lost-lakes/)
 
 ## What it found
 
-1. **154 tanks stood inside today's city limits. 91 of them are gone or shrunk.** 50 are gone (under a tenth of the old outline is water today), 41 have shrunk to under half, 63 are still there. By area, 47% of the 1915 tank surface is dry land now. Dharmambudhi is the Majestic bus station, Challaghatta a golf course, Sampangi a stadium.
+1. **155 tanks stood inside today's city limits. 92 of them are gone or shrunk.** 51 are gone (under a tenth of the old outline is water today), 41 have shrunk to under half, 63 are still there. By area, 47% of the 1915 tank surface is dry land now. Dharmambudhi is the Majestic bus station, Challaghatta a golf course, Sampangi a stadium.
 2. **Flood spots sit beside lost tanks about twice as often as chance, and still rarely.** 9% of BBMP's flood spots are within 150 m of a lost tank, against 4% of random points in the city (p = 0.009). That is 17 spots out of 186. Tanks that still hold water show no such pull (3% vs 5%).
 3. **The valley does the work, not the lake.** Tanks were built across valleys, and flood spots sit in valleys: 60% are at least 1 m below the land around them, against 39% of random points. Once you know how low a place is, a lost tank next door multiplies its odds of being a flood spot by 1.2 (95% range 0.6 to 2.3), which includes no effect at all. Each metre lower multiplies them by 1.16, tank or no tank.
 4. **BBMP's list needs cleaning before anyone builds on it.** 18 of its 209 points are missing coordinates, fall outside the city, or sit in the wrong zone (one Mahadevapura point is in west Bengaluru). Five more are exact duplicates.
@@ -17,7 +19,7 @@ In 1915 the Survey of India mapped Bengaluru at an inch to the mile and drew eve
 |---|---|---|---|
 | Standing on the bed of a lost tank | 4% (8) | 1% (14) | p = 0.01 |
 | Within 150 m of a lost tank | 9% (17) | 4% (42) | p = 0.009 |
-| Within 500 m of a lost tank | 28% | 19% | p = 0.004 |
+| Within 500 m of a lost tank | 30% | 19% | p = 0.001 |
 | Within 150 m of a tank that still holds water | 3% | 5% | p = 0.27 |
 | Sits at least 1 m below the land within 500 m | 60% | 39% | p < 0.001 |
 | Typical height vs. the land within 500 m | -1.9 m | +0.2 m | p < 0.001 |
@@ -48,15 +50,17 @@ Read plainly: a lost tank marks low ground, and low ground floods whether or not
 
 **Recognising a tank.** On these sheets a tank's bed is left as bare paper, or printed blue where it held water at survey time. It is closed in by a black outline and has a heavier embankment line on its downstream side. Fields around it carry a yellow tint. [docs/tools/oldlakes.js](docs/tools/oldlakes.js) sorts every pixel into paper, water blue, ink, tree green and street red, finds pale or blue shapes, and keeps those with an outline and an embankment.
 
-**Checking by eye.** The rules proposed 410 shapes in and around the city. Each one was then looked at against the sheet, and 204 were thrown out: bare hilltops, compounds, strips beside railways, stretches of stream. That left 206 outlines, 154 tanks inside the city limits. The rejected shapes are listed in the code by position, so the check is repeatable.
+**Checking by eye.** The rules proposed 410 shapes in and around the city. Each one was then looked at against the sheet, and 204 were thrown out: bare hilltops, compounds, strips beside railways, stretches of stream. That left 206 outlines. The rejected shapes are listed in the code by position, so the check is repeatable.
+
+**One traced by hand.** The sheet prints "Shule Tank" beside what is now the football stadium, but by 1915 only a pond of a third of a hectare was left, too small for the rules. Its printed water was traced by hand on the same scan and kept in its own file, [data/lakes_1915_hand.geojson](data/lakes_1915_hand.geojson), so it stays clear which outlines a person drew. With it, 155 tanks stand inside the city limits.
 
 **Placing them on today's map.** Each sheet's printed frame gives its corners in latitude and longitude. Old sheets sit on the Everest datum, so each sheet's blue water was slid over the satellite water record until most of it landed on water. The six sheets, fitted separately, asked for 50 to 140 m west and 100 to 140 m north. The textbook shift for this datum at Bengaluru is about 130 m west and 155 m north. The median fit (120 m west, 130 m north) is applied to all six. Outlines are good to about 50 m.
 
 **What became of each one.** The share of a 1915 outline that is water today, where "water" means inside an OpenStreetMap water body or current water in the satellite record. Under 10% is "gone", 10 to 50% is "shrunk", the rest "still there".
 
-**Does it look right?** Seven of eleven lost lakes named in news reports turn up at the right place and read as gone: Dharmambudhi, Sampangi, Challaghatta, Domlur, Akkitimmanahalli, Kadugondanahalli and Nagashettihalli. Ulsoor, Hebbal, Bellandur, Madiwala and Varthur read as still there. One of the eight flood spots found standing on a lost bed is BBMP's "ST Bed Koramangala", a layout named after the tank bed it was built on.
+**Does it look right?** Nine of eleven lost lakes named in news reports are on the map and read as gone: Dharmambudhi, Sampangi, Shoolay, Akkitimmanahalli, Challaghatta, Koramangala, Domlur, Kadugondanahalli and Nagashettihalli. The other two, Siddikatte (KR Market) and Karanji (Gandhi Bazaar), are already streets on the 1915 sheet, so there was no lake left to read. One placement differs from the usual telling: the sheet prints "Kormangal Tank" over what is now L.R. Nagar and the dairy institute grounds, and the National Games Village, which news reports put on that lake's bed, stands a few hundred metres east of its old embankment. Ulsoor, Hebbal, Bellandur, Madiwala and Varthur read as still there. One of the eight flood spots found standing on a lost bed is BBMP's "ST Bed Koramangala", a layout named after the tank bed it was built on.
 
-No Python or GIS needed to redo it: [docs/tools/oldlakes.html](https://nehanaveen13.github.io/bengaluru-lost-lakes/tools/oldlakes.html) rebuilds the whole layer in a browser in about three minutes (run on the published site, it gave back the committed file character for character, apart from the OpenStreetMap timestamp). On the live map, the **1915 map** button lays the six sheets under the city so you can compare the outlines with the print.
+No Python or GIS needed to redo it: [docs/tools/oldlakes.html](https://nehanaveen13.github.io/bengaluru-lost-lakes/tools/oldlakes.html) rebuilds the whole layer in a browser in about three minutes (run on the published site, it gave back the committed file character for character, apart from the OpenStreetMap timestamp). On the live map, the **1915 map** button lays the six sheets under the city, and **Compare** splits the view between the sheet and today's satellite image, so you can check any outline against the print.
 
 ## Does the valley finding hold up?
 
@@ -71,7 +75,7 @@ I tried to break it six ways. It held each time.
 | De-clustered spots | BBMP lists some drains several times, which could double-count one dip. Keep only spots at least 250 m apart (166 of 186). | 57% vs 39% (p < 0.001). |
 | Bootstrap | How wide is the uncertainty on the 21-point gap? | 95% interval: 13 to 28 points. |
 
-The lost-tank result is weaker under the same pressure. Against neighbourhood controls, 55% of flood spots are closer to a lost tank than the typical point nearby, which chance alone could produce (p = 0.17).
+The lost-tank result is weaker under the same pressure. Against neighbourhood controls, 56% of flood spots are closer to a lost tank than the typical point nearby, which chance alone could produce (p = 0.13).
 
 One thing the terrain does not explain: BBMP's own "severe" rating. Severe spots are no lower than moderate ones (54% vs 62% are 1 m dips), so the rating is tracking something else, likely drain condition.
 
@@ -95,7 +99,7 @@ If you were building flood alerts for Bengaluru residents, this suggests:
 | 1 | `scripts/01_clean_points.py` | Checks BBMP's 209 points for missing, out-of-city, wrong-zone and duplicate coordinates. Writes the clean list and [a data quality report](outputs/data_quality_report.md). |
 | 2 | `scripts/02_city_boundary.py` | Merges BBMP's 243 ward outlines into one city boundary. |
 | 3 | `scripts/03_sample_points.py` or [measure.html](https://nehanaveen13.github.io/bengaluru-lost-lakes/tools/measure.html) | Measures satellite water history and terrain around every flood spot, 1,000 random points inside the city limits, and 4 neighbourhood controls per spot. |
-| 3b | [oldlakes.html](https://nehanaveen13.github.io/bengaluru-lost-lakes/tools/oldlakes.html) | Reads the 1915 tanks off the survey sheets and writes `data/lakes_1915.geojson`. Browser only. |
+| 3b | [oldlakes.html](https://nehanaveen13.github.io/bengaluru-lost-lakes/tools/oldlakes.html) | Reads the 1915 tanks off the survey sheets and writes `data/lakes_1915.geojson`. Browser only. The one hand-traced outline is in `data/lakes_1915_hand.geojson`. |
 | 4 | `scripts/04_old_lakes.py` | Labels each tank gone, shrunk or still there, and measures every point's distance to the nearest tank of each kind. |
 | 5 | `scripts/05_analyze.py` | Runs the comparisons, the lake-or-valley model and the stress tests, draws the charts. |
 | 6 | `scripts/06_build_map_data.py` | Packs everything the map needs into one file. |
@@ -125,7 +129,7 @@ Steps 3 and 3b in this repository were run in a browser. For step 3 the same cod
 
 ## Limits
 
-- **The tank layer is a reading of a printed map, not a survey.** Tanks already drained when the surveyors came are not on the sheets. Dry beds that ran into other bare ground on the sheet were dropped, and Koramangala's big tank is one of them. Ponds under half a hectare are ignored.
+- **The tank layer is a reading of a printed map, not a survey.** Tanks already drained when the surveyors came are not on the sheets. Siddikatte and Karanji had already been built over by 1915. Dry beds that ran into other bare ground on the sheet were dropped. Ponds under half a hectare are ignored unless the sheet names them, and the one it does name was traced by hand.
 - **The by-eye check was one quick pass** over thumbnail-sized crops, done with AI assistance. Expect a few wrong calls in both directions. A second pass by someone who knows the city's lakes would improve it.
 - **"Gone" depends on today's maps.** A tank counts as water today if OpenStreetMap or the satellite record says so. A dry bed that is still open ground reads as gone even though nothing was built on it.
 - The elevation data is SRTM, a 30 m surface model from 2000 that partly includes buildings and flyovers. It is good enough for "is this a dip", not for flood depth. The smoothed-terrain test exists to check that the result is not an artefact of this.
@@ -161,6 +165,6 @@ Related work: MOD Foundation's [Bengaluru Watershed](https://mod-foundation.gith
 
 ## License
 
-Code: MIT. The tank outlines in `data/lakes_1915.geojson` are derived from CC BY 4.0 scans and may be reused with credit to the Old Survey of India Maps archive and this project. Other data belongs to its sources above; check their terms before reuse.
+Code: MIT. The tank outlines in `data/lakes_1915.geojson` and `data/lakes_1915_hand.geojson` are derived from CC BY 4.0 scans and may be reused with credit to the Old Survey of India Maps archive and this project. Other data belongs to its sources above; check their terms before reuse.
 
 By Neha Naveen. Built with AI assistance (Claude).

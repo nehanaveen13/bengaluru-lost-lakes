@@ -147,5 +147,5 @@ Phase 2 decides everything after it. If it yields fewer than a few hundred dated
 ## 10. Open questions
 
 1. Can BBMP's storm water drain network be obtained as map data? Drain condition probably explains what terrain cannot, including BBMP's own "severe" rating.
-2. The 1915 tank layer misses dry beds that had no clear outline on the sheet (Koramangala's is one). Would the 1938 and 1958 editions of the same sheets, or the 1970s ones, fill those in and date when each tank went?
+2. The 1915 tank layer misses dry beds that had no clear outline on the sheet, and lakes built over before 1915 (Siddikatte, Karanji). Would the 1938 and 1958 editions of the same sheets, or the 1970s ones, fill those in and date when each tank went?
 3. How many dated flood reports exist per storm? This sets how far section 7 can go.
