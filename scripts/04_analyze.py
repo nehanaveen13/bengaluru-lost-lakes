@@ -189,6 +189,22 @@ def main():
     R["bootstrap_gap"] = {"gap": round(R["dip"]["hot"] - R["dip"]["city"], 3), "lo": round(float(lo_), 3), "hi": round(float(hi_), 3)}
     tests.append(f"| Bootstrap (10,000 resamples) | The gap is {P(R['bootstrap_gap']['gap'])} percentage points, 95% interval {P(lo_)} to {P(hi_)}. |")
 
+    # ---------- a baseline for any future model ----------
+    # How well does one terrain number rank flood spots above random city points?
+    # AUC: 0.5 is a coin flip, 1.0 is perfect. Capture: share of flood spots that fall
+    # in the lowest 10 / 20 / 30% of the city's ground by that number.
+    base = []
+    R["baseline"] = {}
+    for col, label in (("smooth_150_1000", "Valley score (150 m average vs 1 km average)"), ("rel_1000", "Height vs land within 1 km"),
+                       ("rel_500", "Height vs land within 500 m"), ("rel_250", "Height vs land within 250 m")):
+        auc = stats.mannwhitneyu(c[col], h[col]).statistic / (len(c) * len(h))
+        cap = [pct(h[col] <= np.percentile(c[col], q)) for q in (10, 20, 30)]
+        R["baseline"][col] = {"auc": round(float(auc), 3), "capture_10": round(cap[0], 3), "capture_20": round(cap[1], 3), "capture_30": round(cap[2], 3)}
+        base.append(f"| {label} | {auc:.2f} | {P(cap[0])}% | {P(cap[1])}% | {P(cap[2])}% |")
+    auc = 1 - stats.mannwhitneyu(h["dist_to_water_m"], c["dist_to_water_m"]).statistic / (len(c) * len(h))
+    R["baseline"]["dist_to_water_m"] = {"auc": round(float(auc), 3)}
+    base.append(f"| Closeness to water seen since 1984 | {auc:.2f} | | | |")
+
     # BBMP's own rating: do "severe" spots sit lower than "moderate" ones?
     sev = h["id"].map(clean["severity"])
     R["severity"] = {s: {"n": int((sev == s).sum()), "dip": round(pct(h.loc[sev == s, "rel_500"] <= DIP_M), 3),
@@ -207,6 +223,10 @@ def main():
         f"BBMP's own rating: {P(R['severity']['severe']['dip'])}% of the {R['severity']['severe']['n']} \"severe\" spots are 1 m dips "
         f"(median {R['severity']['severe']['median']:+.1f} m) against {P(R['severity']['moderate']['dip'])}% of the "
         f"{R['severity']['moderate']['n']} \"moderate\" ones (median {R['severity']['moderate']['median']:+.1f} m).", "",
+        "## Baseline for a model: one number at a time", "",
+        "How well a single measure ranks flood spots above random city points (AUC: 0.5 is a coin flip),",
+        "and what share of flood spots sit in the lowest slice of the city's ground by that measure.", "",
+        "| Measure | AUC | In lowest 10% | In lowest 20% | In lowest 30% |", "|---|---|---|---|---|", *base, "",
         "## How to read this", "",
         "- A negative height means the spot is lower than its surroundings, so water runs to it.",
         "- Landsat starts in 1984 and a 30 m pixel cannot see a narrow drain. Lakes built over",

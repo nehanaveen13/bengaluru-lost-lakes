@@ -40,6 +40,8 @@ I tried to break it six ways. It held each time.
 | De-clustered spots | BBMP lists some drains several times, which could double-count one dip. Keep only spots at least 250 m apart (166 of 186). | 57% vs 39% (p < 0.001). |
 | Bootstrap | How wide is the uncertainty on the 21-point gap? | 95% interval: 13 to 28 points. |
 
+As a single predictor, the valley score (150 m average vs 1 km average) ranks flood spots above random points with an AUC of 0.73, and the lowest 20% of the city's ground holds 53% of the flood spots. Closeness to water scores 0.45, worse than a coin flip.
+
 One thing the terrain does not explain: BBMP's own "severe" rating. Severe spots are no lower than moderate ones (54% vs 62% are 1 m dips), so the rating is tracking something else, likely drain condition.
 
 ## So is the lake story wrong?
@@ -60,6 +62,10 @@ If you were building flood alerts for Bengaluru residents, this suggests:
 - **Start with terrain, not lake maps.** A valley score from free elevation data already separates flood spots from ordinary places. Lake proximity from satellites does not.
 - **Fix the input list first.** Nearly one in ten official points cannot be placed correctly. An alert tied to a wrong coordinate warns the wrong street.
 - **Rainfall is the trigger, terrain is the filter.** "Heavy rain is forecast and you live in a dip" is a specific, explainable message. The map's "Check any place" tool is a first sketch of that: click anywhere and it reads the ground there.
+
+## What comes next
+
+**[PLAN.md](PLAN.md)** is the data science plan for turning this finding into a flood-proneness score for every 100 m square of the city: the grid, the labels problem, features, validation that does not leak, targets set in advance, and how a score becomes an alert.
 
 ## How it works
 
@@ -89,7 +95,7 @@ No Python? [docs/tools/measure.html](https://nehanaveen13.github.io/bengaluru-lo
 
 - *Water nearby*: any pixel within 150 m or 500 m that Landsat saw as water at any time from 1984 to 2021 (JRC Global Surface Water, "transitions" layer).
 - *Height vs. surroundings*: the point's elevation minus the average elevation within 500 m. Negative means a dip. Also computed for 250 m and 1 km.
-- *Low ground on the map*: the average elevation within 150 m minus the average within 1 km, worked out in the browser for every pixel.
+- *Low ground on the map*: the average elevation within 150 m minus the average within 1 km, worked out in the browser for every pixel at the zoom you are looking at, down to about 19 m per pixel (the 30 m elevation data goes no finer).
 - *Fair baseline*: random points are drawn inside BBMP's limits with a fixed seed. Points sitting on water that still exists are dropped from every group.
 
 ## Limits

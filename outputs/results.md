@@ -29,6 +29,19 @@ Tests: Fisher's exact test for the yes/no rows, Mann-Whitney U for the medians.
 
 BBMP's own rating: 54% of the 56 "severe" spots are 1 m dips (median -1.4 m) against 62% of the 130 "moderate" ones (median -2.6 m).
 
+## Baseline for a model: one number at a time
+
+How well a single measure ranks flood spots above random city points (AUC: 0.5 is a coin flip),
+and what share of flood spots sit in the lowest slice of the city's ground by that measure.
+
+| Measure | AUC | In lowest 10% | In lowest 20% | In lowest 30% |
+|---|---|---|---|---|
+| Valley score (150 m average vs 1 km average) | 0.73 | 32% | 53% | 68% |
+| Height vs land within 1 km | 0.72 | 34% | 50% | 62% |
+| Height vs land within 500 m | 0.66 | 25% | 44% | 51% |
+| Height vs land within 250 m | 0.59 | 25% | 35% | 44% |
+| Closeness to water seen since 1984 | 0.45 | | | |
+
 ## How to read this
 
 - A negative height means the spot is lower than its surroundings, so water runs to it.

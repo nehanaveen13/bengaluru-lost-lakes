@@ -84,6 +84,35 @@
     "lo": 13.002,
     "hi": 28.299
   },
+  "baseline": {
+    "smooth_150_1000": {
+      "auc": 0.728,
+      "capture_10": 32.258,
+      "capture_20": 53.226,
+      "capture_30": 68.28
+    },
+    "rel_1000": {
+      "auc": 0.716,
+      "capture_10": 33.871,
+      "capture_20": 50.0,
+      "capture_30": 61.828
+    },
+    "rel_500": {
+      "auc": 0.659,
+      "capture_10": 25.269,
+      "capture_20": 43.548,
+      "capture_30": 50.538
+    },
+    "rel_250": {
+      "auc": 0.586,
+      "capture_10": 24.731,
+      "capture_20": 35.484,
+      "capture_30": 43.548
+    },
+    "dist_to_water_m": {
+      "auc": 0.454
+    }
+  },
   "severity": {
     "severe": {
       "n": 56,

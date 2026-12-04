@@ -354,7 +354,8 @@ label.lg{cursor:pointer}
   }))({pane: 'water', maxZoom: 19, attribution: 'Water: EC JRC/Google'});
 
   // Low ground: for every pixel, the average height within 150 m minus the average within 1 km.
-  // Worked out in the browser from elevation tiles one or more zoom levels coarser than the screen.
+  // Worked out in the browser at the zoom you are looking at, down to zoom 13 (about 19 m per pixel),
+  // which is as fine as the 30 m elevation data underneath goes.
   const heights = new Map();
   const heightTile = (z, x, y) => {
     const k = z + '/' + x + '/' + y;
@@ -398,7 +399,7 @@ label.lg{cursor:pointer}
   const wash = new (L.GridLayer.extend({
     createTile(c, done) {
       const t = document.createElement('canvas'); t.width = t.height = 256;
-      const sz = Math.max(9, Math.min(12, c.z - 1)), k = 2 ** (c.z - sz), s = 256 / k;
+      const sz = Math.max(10, Math.min(13, c.z)), k = 2 ** (c.z - sz), s = 256 / k;
       washTile(sz, Math.floor(c.x / k), Math.floor(c.y / k)).then(alpha => {
         if (alpha) {
           const src = document.createElement('canvas'); src.width = src.height = 256;
