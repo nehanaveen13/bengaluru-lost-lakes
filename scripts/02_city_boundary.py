@@ -1,14 +1,15 @@
 """
-Step 5: draw the city limits for the map.
+Step 2: build the city limits.
 
 Merges BBMP's ward polygons (DataMeet, Municipal Spatial Data) into one outline
-and simplifies it so the map loads fast.
+and simplifies it. The outline is drawn on the map and is the area the random
+baseline points are drawn from in step 3.
 
-Writes  docs/data/city.js
+Writes  data/city_boundary.json   ([longitude, latitude] pairs)
 
 Usage
   pip install shapely requests
-  python scripts/05_city_boundary.py
+  python scripts/02_city_boundary.py
 """
 from pathlib import Path
 import json
@@ -29,8 +30,7 @@ def main():
         city = max(city.geoms, key=lambda g: g.area)
     city = Polygon(city.simplify(0.0004, preserve_topology=True).exterior)
     coords = [[round(x, 5), round(y, 5)] for x, y in city.exterior.coords]
-    (ROOT / "docs" / "data" / "city.js").write_text(
-        "window.CITY_BOUNDARY = " + json.dumps(coords, separators=(",", ":")) + ";\n")
+    (ROOT / "data" / "city_boundary.json").write_text(json.dumps(coords, separators=(",", ":")) + "\n")
     print(f"{len(wards)} wards merged into one outline of {len(coords)} points")
 
 

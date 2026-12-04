@@ -3,8 +3,6 @@ Step 1: clean BBMP's 2020 list of flood-vulnerable points.
 
 Reads   data/bbmp_vulnerable_points_2020_raw.csv
 Writes  data/bbmp_vulnerable_points_2020_clean.csv   (every row, with a qa_flag column)
-        docs/data/points.js                           (rows that passed QA, for the map)
-        docs/data/events.js                           (documented flood events, for the map)
         outputs/data_quality_report.md                (what was flagged and why)
 
 Checks, in order (a row gets the first flag that applies):
@@ -16,7 +14,6 @@ Checks, in order (a row gets the first flag that applies):
 Usage:  python scripts/01_clean_points.py
 """
 from pathlib import Path
-import json
 import math
 
 import pandas as pd
@@ -24,9 +21,6 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "bbmp_vulnerable_points_2020_raw.csv"
 CLEAN = ROOT / "data" / "bbmp_vulnerable_points_2020_clean.csv"
-GEOJSON = ROOT / "docs" / "data" / "points.js"
-EVENTS_CSV = ROOT / "data" / "flood_events.csv"
-EVENTS_JS = ROOT / "docs" / "data" / "events.js"
 REPORT = ROOT / "outputs" / "data_quality_report.md"
 
 # Generous box around BBMP limits. Anything outside is almost certainly a typo.
@@ -85,29 +79,6 @@ def main():
     CLEAN.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(CLEAN, index=False)
 
-    # GeoJSON for the map: every row with usable coordinates that is not a typo.
-    # Duplicates stay on the map (they are real named places), analysis drops them.
-    mappable = df[df["qa_flag"].isin(["ok", "duplicate"])]
-    features = []
-    for _, r in mappable.iterrows():
-        features.append({
-            "type": "Feature",
-            "geometry": {"type": "Point", "coordinates": [round(r["longitude"], 6), round(r["latitude"], 6)]},
-            "properties": {
-                "id": r["point_id"],
-                "name": r["location"],
-                "zone": r["zone"],
-                "severity": r["severity"],
-                "buffer_m": None if pd.isna(r["buffer_m"]) else int(r["buffer_m"]),
-                "remarks": "" if pd.isna(r["remarks"]) else r["remarks"],
-            },
-        })
-    GEOJSON.parent.mkdir(parents=True, exist_ok=True)
-    GEOJSON.write_text("window.FLOOD_SPOTS = " + json.dumps({"type": "FeatureCollection", "features": features}, ensure_ascii=False) + ";\n")
-
-    ev = pd.read_csv(EVENTS_CSV)
-    EVENTS_JS.write_text("window.FLOOD_EVENTS = " + json.dumps(ev.to_dict(orient="records"), ensure_ascii=False) + ";\n")
-
     # Report
     counts = df["qa_flag"].value_counts()
     lines = [
@@ -138,7 +109,7 @@ def main():
     REPORT.write_text("\n".join(lines) + "\n")
 
     print(counts.to_string())
-    print(f"\nwrote {CLEAN.relative_to(ROOT)}, {GEOJSON.relative_to(ROOT)}, {EVENTS_JS.relative_to(ROOT)}, {REPORT.relative_to(ROOT)}")
+    print(f"\nwrote {CLEAN.relative_to(ROOT)}, {REPORT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
