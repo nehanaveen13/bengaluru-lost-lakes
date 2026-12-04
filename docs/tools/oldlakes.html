@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebuild the 1915 lake layer</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{color-scheme:light dark}
+  body{font:16px/1.55 system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 20px}
+  h1{font-size:26px;line-height:1.15;margin:0 0 8px}
+  button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid;background:none;color:inherit;cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  pre{white-space:pre-wrap;word-break:break-all;font:12px/1.5 ui-monospace,monospace}
+  #log{min-height:1.5em;padding:12px;border:1px solid GrayText;border-radius:10px}
+  #compact{max-height:260px;overflow:auto}
+  small{color:GrayText}
+</style>
+</head>
+<body>
+<h1>Rebuild the 1915 lake layer in your browser</h1>
+<p>This page reads six Survey of India one-inch map sheets (printed in 1914 and 1915) straight from the <a href="https://zenodo.org/records/18140156">Old Survey of India Maps archive on Zenodo</a>, finds every tank drawn on them, moves the outlines onto today's coordinates and checks each one against present-day water. It writes <code>data/lakes_1915.geojson</code>.</p>
+<p><small>It downloads about 28 MB and takes two to four minutes, most of it waiting for the archive. Nothing is uploaded. The method is in <a href="oldlakes.js">oldlakes.js</a>.</small></p>
+<p><button id="go" type="button">Start</button> <a id="save" hidden download="lakes_1915.geojson">Save lakes_1915.geojson</a></p>
+<pre id="log" role="status"></pre>
+<p id="sum"></p>
+<main id="compact" hidden></main>
+
+<script src="../data/data.js"></script>
+<script src="measure.js"></script>
+<script src="oldlakes.js"></script>
+<script>
+{
+  const O = window.OldLakes, $ = id => document.getElementById(id);
+  const log = s => { $('log').textContent += s + '\n'; };
+  async function run() {
+    $('go').disabled = true;
+    const t0 = performance.now();
+    const out = await O.build(window.DATA.city.map(p => [p[0], p[1]]), log), L = out.res.lakes;
+    $('save').href = URL.createObjectURL(new Blob([out.text], {type: 'application/geo+json'})); $('save').hidden = false;
+    $('sum').textContent = L.length + ' tanks, ' + Math.round(L.reduce((s, l) => s + l.ha, 0)) + ' ha. Under a tenth still water today: ' + L.filter(l => l.now < 0.1).length +
+      '. Sheet fits (m east, north): ' + out.res.fits.map(f => f.sheet + ' ' + f.east + ', ' + f.north).join('; ') + '.';
+    $('compact').hidden = false;
+    $('compact').innerHTML = '<p>geojson sha256 ' + out.digest + ' bytes ' + out.text.length + '</p><p>packed lines ' + out.pack.lines + ' hash ' + out.pack.hash + '</p><pre></pre>';
+    $('compact').querySelector('pre').textContent = out.pack.text;
+    log('Done in ' + Math.round((performance.now() - t0) / 1000) + ' seconds');
+    window.__OLD = out;
+  }
+  $('go').onclick = () => run().catch(e => { log('Stopped: ' + e.message); $('go').disabled = false; });
+}
+</script>
+</body>
+</html>

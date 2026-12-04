@@ -7,6 +7,81 @@
     "city": 14,
     "matched": 5
   },
+  "tanks": {
+    "n_all": 205,
+    "n_city": 154,
+    "area_city_ha": 2316.6,
+    "water_left_pct": 52.988,
+    "gone": {
+      "n": 50,
+      "ha": 481.1
+    },
+    "shrunk": {
+      "n": 41,
+      "ha": 439.1
+    },
+    "still": {
+      "n": 63,
+      "ha": 1396.4
+    },
+    "lost_n": 91,
+    "lost_pct": 59.091
+  },
+  "tank_bed": {
+    "hot": 5.376,
+    "city": 2.637,
+    "p": 0.06093845016478036,
+    "hot_n": 10,
+    "city_n": 26
+  },
+  "losttank_bed": {
+    "hot": 4.301,
+    "city": 1.42,
+    "p": 0.014939658307830245,
+    "hot_n": 8,
+    "city_n": 14
+  },
+  "losttank_150": {
+    "hot": 9.14,
+    "city": 4.26,
+    "p": 0.009417768755660333,
+    "hot_n": 17,
+    "city_n": 42
+  },
+  "losttank_500": {
+    "hot": 28.495,
+    "city": 18.661,
+    "p": 0.0037295571388269674,
+    "hot_n": 53,
+    "city_n": 184
+  },
+  "gonetank_150": {
+    "hot": 6.452,
+    "city": 2.028,
+    "p": 0.0021755359538602166,
+    "hot_n": 12,
+    "city_n": 20
+  },
+  "stilltank_150": {
+    "hot": 3.226,
+    "city": 5.477,
+    "p": 0.27491535340415646,
+    "hot_n": 6,
+    "city_n": 54
+  },
+  "tank_150": {
+    "hot": 12.366,
+    "city": 9.533,
+    "p": 0.23192692611743024,
+    "hot_n": 23,
+    "city_n": 94
+  },
+  "losttank_dist_median": {
+    "hot": 1015.0,
+    "city": 1148.5,
+    "p": 0.01159086089493924
+  },
+  "losttank_ratio_150": 2.146,
   "water_500": {
     "hot": 30.645,
     "city": 37.221,
@@ -83,6 +158,55 @@
     "gap": 20.833,
     "lo": 13.002,
     "hi": 28.299
+  },
+  "lake_vs_valley": {
+    "odds_lake_alone": 2.261,
+    "odds_lake_alone_lo": 1.164,
+    "odds_lake_alone_hi": 3.884,
+    "odds_lake_given_valley": 1.242,
+    "odds_lake_given_valley_lo": 0.571,
+    "odds_lake_given_valley_hi": 2.3,
+    "odds_per_m_lower_alone": 1.161,
+    "odds_per_m_lower_given_lake": 1.159,
+    "odds_per_m_lo": 1.124,
+    "odds_per_m_hi": 1.198,
+    "auc_lake": 0.558,
+    "auc_valley": 0.728,
+    "auc_both": 0.728,
+    "low_cut_m": -5.0,
+    "low": {
+      "hot_n": 99,
+      "city_n": 200,
+      "hot": 12.121,
+      "city": 12.0,
+      "p": 1.0
+    },
+    "rest": {
+      "hot_n": 87,
+      "city_n": 786,
+      "hot": 5.747,
+      "city": 2.29,
+      "p": 0.06961577007172051
+    },
+    "beside": {
+      "hot_n": 17,
+      "city_n": 42,
+      "hot_median": -5.5,
+      "city_median": -5.5,
+      "p": 0.40737626236872027
+    },
+    "away": {
+      "hot_n": 169,
+      "city_n": 944,
+      "hot_median": -5.0,
+      "city_median": 0.5,
+      "p": 5.728559608945151e-22
+    }
+  },
+  "tank_matched": {
+    "closer_pct": 55.429,
+    "n": 175,
+    "p": 0.17344372797398389
   },
   "baseline": {
     "smooth_150_1000": {

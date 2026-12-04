@@ -2,7 +2,7 @@
 
 By Neha Naveen
 
-The analysis in this repository found that Bengaluru's official flood spots sit in valleys. This plan turns that finding into a model: a flood-proneness score for every 100 m square of the city, tested against floods it has never seen, that could drive a "prepare today" alert when heavy rain is forecast.
+The analysis in this repository read the tanks off a 1915 survey map, tested whether Bengaluru floods where they stood, and found that the valley explains the flood spots better than the lost tank does. This plan turns that finding into a model: a flood-proneness score for every 100 m square of the city, tested against floods it has never seen, that could drive a "prepare today" alert when heavy rain is forecast.
 
 Nothing below is built yet unless it says so.
 
@@ -19,7 +19,9 @@ Who would use it: a resident deciding whether to move a car tonight, a ward engi
 | Done | Result |
 |---|---|
 | Cleaned BBMP's 2020 list | 186 usable flood spots out of 209 |
-| Tested the "lost lakes" claim | No signal: closeness to water scores 0.45 AUC, worse than a coin flip |
+| Read 154 tanks off the 1914-15 Survey of India sheets | 91 are gone or shrunk ([how](README.md#how-the-1915-tanks-were-read)) |
+| Tested the "lost lakes" claim against them | Flood spots sit beside lost tanks about twice as often as chance (9% vs 4%), but distance to a lost tank only scores 0.56 AUC |
+| Asked lake or valley | Once height is known, a lost tank adds x 1.2 (range 0.6 to 2.3): nothing measurable |
 | Found the terrain signal | 60% of flood spots sit 1 m or more below their surroundings, against 39% of random points |
 | Stress-tested it six ways | Held every time ([results](outputs/results.md)) |
 | Drew low ground for the whole city | The map's purple layer, computed down to about 19 m pixels |
@@ -71,6 +73,7 @@ All from free data. Grouped so the model can be run with and without each group.
 | Drainage | Upstream area, height above nearest drainage line, distance to a valley line | MERIT Hydro | To build (Earth Engine) |
 | Drains | Distance to a mapped drain or stream | OpenStreetMap waterways; BBMP storm water drain maps if obtainable | To build |
 | Water history | Distance to water seen since 1984; lost-water flag | JRC Global Surface Water | Built; no signal so far, kept as a check |
+| Old tanks | Distance to the nearest 1915 tank; on a lost bed or not; downstream of an embankment | This repository's `data/lakes_1915.geojson` | Built; adds nothing to the valley score alone, worth retesting inside a full model |
 | Surface | Share of the cell that is built up; share that is open ground | ESA WorldCover (10 m) | To build |
 | Roads | Underpasses and bridges nearby; road density | OpenStreetMap | To build |
 | Better ground | The same terrain features from a DEM with buildings removed | FABDEM | To build; tests whether buildings in SRTM distort the result |
@@ -144,5 +147,5 @@ Phase 2 decides everything after it. If it yields fewer than a few hundred dated
 ## 10. Open questions
 
 1. Can BBMP's storm water drain network be obtained as map data? Drain condition probably explains what terrain cannot, including BBMP's own "severe" rating.
-2. Is there a 1970s Survey of India lake layer that can be digitised? That would finally test the lost-lakes claim properly.
+2. The 1915 tank layer misses dry beds that had no clear outline on the sheet (Koramangala's is one). Would the 1938 and 1958 editions of the same sheets, or the 1970s ones, fill those in and date when each tank went?
 3. How many dated flood reports exist per storm? This sets how far section 7 can go.
