@@ -108,6 +108,12 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
 .pop .q{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
 .leaflet-control-attribution{background:color-mix(in srgb,var(--surface) 80%,transparent)!important;color:var(--muted)!important;font-size:11px}
 .leaflet-control-attribution a{color:inherit!important}
+.lakeicon{display:grid!important;place-items:center}
+.lakeicon svg{width:30px;height:30px;overflow:visible;filter:drop-shadow(0 1px 2px rgb(0 0 0/.35))}
+.leaflet-tooltip.tip{background:var(--ink);color:var(--surface);border:0;border-radius:10px;padding:7px 10px;font:500 13px/1.35 "Public Sans",sans-serif;box-shadow:var(--shadow);white-space:nowrap}
+.leaflet-tooltip.tip b{font-weight:700;display:block}
+.leaflet-tooltip-top.tip:before{border-top-color:var(--ink)}
+.ring{width:16px;height:16px;border-radius:50%;border:2.5px dashed var(--lost);justify-self:center;background:color-mix(in srgb,var(--lost) 22%,transparent)}
 .evicon{background:var(--ink);color:var(--surface);border:2px solid var(--surface);border-radius:50%;display:grid!important;place-items:center;font:600 12px/1 "Familjen Grotesk",sans-serif;box-shadow:0 2px 6px rgb(0 0 0/.3)}
 
 @media (max-width:760px){
@@ -151,7 +157,8 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
       <h2>"The city floods where its lakes used to be."</h2>
       <p>Every monsoon this gets said about Bengaluru, and there is a reason: IISc counted 209 lakes in the city that had fallen to 93 by 2011.</p>
       <p>The map shows every patch of water satellites have seen here since 1984. <strong style="color:var(--lake)">Blue</strong> is still there. <strong style="color:var(--lost)">Ochre</strong> has disappeared.</p>
-      <p class="note">If the claim is right, the places that flood should sit on or near the ochre.</p>
+      <p><span class="ring" style="display:inline-block;vertical-align:-3px;margin-right:6px"></span><strong>Dashed rings</strong> mark 11 lakes recorded as built over: Majestic bus stand, Kanteerava stadium, KR Market and more. Most vanished before satellites started watching, so they show up only as pins. Hover over one to see what stands there now.</p>
+      <p class="note">If the claim is right, the places that flood should sit on or near the ochre and the rings.</p>
     </section>
 
     <section class="page" id="page-1" role="tabpanel" aria-labelledby="tab-1">
@@ -172,16 +179,18 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
         <div class="row"><span>Random spots</span><div class="track"><div class="fill" data-w="40" style="background:var(--rand)"></div></div><span class="num" id="d-r">40%</span></div>
       </div>
       <div class="verdict"><i style="background:var(--spot)"></i><span>Share sitting at least 1 m below their surroundings. The typical flood spot is <strong>2 m lower</strong> than the land around it; the typical random spot is level.</span></div>
-      <p class="note">The lake story may still hold, just earlier than 1984 or in drains too narrow for a 30 m satellite pixel to see.</p>
+      <p class="note">The lake story may still hold, just earlier than 1984 or in drains too narrow for a 30 m satellite pixel to see. <span id="ll-note">8 of the 11 named lost lakes have a BBMP flood spot within 1 km, but so do 65% of random spots in the central city, and 11 lakes are too few to settle it.</span></p>
     </section>
 
     <section class="page" id="page-3" role="tabpanel" aria-labelledby="tab-3">
       <h2>Find a place</h2>
       <div class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Silk Board, Bellandur, HSR..." autocomplete="off" aria-label="Search flood spots and news events">
+        <input id="q" type="search" placeholder="Silk Board, Majestic, HSR..." autocomplete="off" aria-label="Search flood spots and news events">
       </div>
       <ul class="results" id="results" aria-live="polite"></ul>
+      <h3>Lost lakes</h3>
+      <ul class="events" id="lakes"></ul>
       <h3 id="evh">Floods in the news</h3>
       <ul class="events" id="events"></ul>
       <h3>About this map</h3>
@@ -204,6 +213,7 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
 <script src="data/point_metrics.js"></script>
 <script src="data/results.js"></script>
 <script src="data/random.js"></script>
+<script src="data/lost_lakes.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -291,6 +301,9 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
   for (const s of feats) {
     const mk = L.circleMarker([s.lat, s.lon], {radius: 6, weight: 1.5, color: '#fff', fillOpacity: .95});
     mk.bindPopup(() => popup(s), {maxWidth: 300});
+    const r = s.m?.rel_elev_m;
+    mk.bindTooltip(`<b>${esc(s.name)}</b>${r != null ? `${esc(Math.abs(r).toFixed(1))} m ${r < 0 ? 'below' : 'above'} the land around it` : esc(s.zone)}`,
+      {className: 'tip', direction: 'top', offset: [0, -6], opacity: 1});
     markers.set(s.id, mk); spotLayer.addLayer(mk);
   }
   const popup = s => {
@@ -314,7 +327,19 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
   const evMarkers = EV.map((e, i) => {
     const mk = L.marker([e.latitude, e.longitude], {icon: L.divIcon({className: 'evicon', html: String(i + 1), iconSize: [26, 26]}), keyboard: false, zIndexOffset: 500})
       .bindPopup(`<div class="pop"><h4>${esc(e.event)}</h4><p class="z">${esc(e.area)}, ${esc(fmtDate(e.date))}</p><p>${esc(e.what_happened)}.</p><p class="q">Pin placed at: ${esc(e.coord_precision)}. <a href="${esc(e.source)}" target="_blank" rel="noopener">Read the report</a></p></div>`, {maxWidth: 300});
+    mk.bindTooltip(`<b>${esc(e.event)}</b>${esc(fmtDate(e.date))}`, {className: 'tip', direction: 'top', offset: [0, -14], opacity: 1});
     evLayer.addLayer(mk); return mk;
+  });
+  const LL = window.LOST_LAKES || [];
+  const lakeLayer = L.layerGroup();
+  const lakeSvg = `<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" style="fill:var(--lost);fill-opacity:.22;stroke:var(--lost);stroke-width:2.5;stroke-dasharray:4 3"/><path d="M9 16c2-1.6 4-1.6 6 0s4 1.6 6 0" style="fill:none;stroke:var(--lost);stroke-width:2;stroke-linecap:round"/></svg>`;
+  const lakeMarkers = LL.map(l => {
+    const mk = L.marker([l.latitude, l.longitude], {icon: L.divIcon({className: 'lakeicon', html: lakeSvg, iconSize: [30, 30]}), keyboard: false, zIndexOffset: 400})
+      .bindTooltip(`<b>${esc(l.lake)} lake</b>Now: ${esc(l.now)}`, {className: 'tip', direction: 'top', offset: [0, -14], opacity: 1})
+      .bindPopup(`<div class="pop"><h4>${esc(l.lake)} lake</h4><p class="z">Now: ${esc(l.now)}</p>
+        <p>Nearest BBMP flood spot: ${esc(l.nearest_spot)}, ${esc(l.nearest_spot_km < 1 ? Math.round(l.nearest_spot_km * 1000) + ' m' : l.nearest_spot_km.toFixed(1) + ' km')} away. ${l.spots_within_1km ? esc(l.spots_within_1km) + ' flood spot' + (l.spots_within_1km > 1 ? 's' : '') + ' within 1 km.' : 'None within 1 km.'}</p>
+        <p class="q">Pin placed at: ${esc(l.coord_precision)}. <a href="${esc(l.source)}" target="_blank" rel="noopener">Source</a></p></div>`, {maxWidth: 300});
+    lakeLayer.addLayer(mk); return mk;
   });
   function fmtDate(d) {
     const [y, m, day] = String(d).split('-');
@@ -327,15 +352,18 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
     water: `<div class="t">Water since 1984</div><div class="k">
       <span class="sw" style="background:var(--lake)"></span><span>Still there</span>
       <span class="sw" style="background:var(--lost)"></span><span>Disappeared</span>
-      <span class="sw" style="background:var(--came)"></span><span>Came and went</span></div>`,
+      <span class="sw" style="background:var(--came)"></span><span>Came and went</span>
+      <span class="ring"></span><span>Lake built over (named)</span></div>`,
     test: `<div class="t">Compared</div><div class="k">
       <span class="dt" style="background:var(--spot)"></span><span>BBMP flood spot</span>
       <span class="dt" style="background:var(--rand);width:8px;height:8px"></span><span>Random spot</span>
       <span class="sw" style="background:var(--lake)"></span><span>Water still there</span>
-      <span class="sw" style="background:var(--lost)"></span><span>Water disappeared</span></div>`,
+      <span class="sw" style="background:var(--lost)"></span><span>Water disappeared</span>
+      <span class="ring"></span><span>Lake built over (named)</span></div>`,
     dip: `<div class="t">Height vs. land within 500 m</div>
       <div class="ramp"><span style="background:var(--spot-deep)"></span><span style="background:var(--spot)"></span><span style="background:var(--spot-mid)"></span><span style="background:var(--spot-light)"></span></div>
-      <div class="ends"><span>3 m+ below</span><span>above</span></div>`
+      <div class="ends"><span>3 m+ below</span><span>above</span></div>
+      <div class="k" style="margin-top:8px"><span class="ring"></span><span>Lake built over (named)</span></div>`
   };
 
   // ---------- steps ----------
@@ -351,14 +379,14 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
     }
   };
   const steps = [
-    () => { show(water, true); water.setOpacity(1); show(spotLayer, false); show(randLayer, false); show(evLayer, false);
+    () => { show(water, true); water.setOpacity(1); show(spotLayer, false); show(randLayer, false); show(evLayer, false); show(lakeLayer, true);
       $('legend').innerHTML = legends.water; go(a => map.fitBounds(bounds.pad(.25), {...pad(), animate: a})); },
-    () => { show(water, true); water.setOpacity(.75); show(randLayer, true); show(spotLayer, true); styleSpots('plain'); show(evLayer, false);
+    () => { show(water, true); water.setOpacity(.75); show(randLayer, true); show(spotLayer, true); styleSpots('plain'); show(evLayer, false); show(lakeLayer, true);
       $('legend').innerHTML = legends.test; go(a => map.fitBounds(bounds, {...pad(), animate: a})); },
-    () => { show(water, true); water.setOpacity(.35); show(randLayer, false); show(spotLayer, true); styleSpots('dip'); show(evLayer, false);
+    () => { show(water, true); water.setOpacity(.35); show(randLayer, false); show(spotLayer, true); styleSpots('dip'); show(evLayer, false); show(lakeLayer, true);
       $('legend').innerHTML = legends.dip; go(a => map.fitBounds(bounds, {...pad(), animate: a})); },
-    () => { show(water, true); water.setOpacity(.6); show(randLayer, false); show(spotLayer, true); styleSpots('dip'); show(evLayer, true);
-      $('legend').innerHTML = legends.dip + '<div style="height:8px"></div>' + legends.water.replace('Water since 1984', 'Water'); }
+    () => { show(water, true); water.setOpacity(.6); show(randLayer, false); show(spotLayer, true); styleSpots('dip'); show(evLayer, true); show(lakeLayer, true);
+      $('legend').innerHTML = legends.dip.replace(/<div class="k" style="margin-top:8px">.*?<\/div>/s, '') + '<div style="height:8px"></div>' + legends.water.replace('Water since 1984', 'Water'); }
   ];
   let cur = -1;
   const tabs = [...document.querySelectorAll('[role=tab]')];
@@ -395,6 +423,14 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
     calm ? map.setView(ll, z) : map.flyTo(ll, z, {duration: .8});
     map.once('moveend', () => mk.openPopup());
   };
+  const lakeList = $('lakes');
+  LL.forEach((l, i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = `<span class="ring" style="flex:none"></span><span><strong>${esc(l.lake)} lake</strong><small>Now ${esc(l.now)}</small></span>`;
+    b.addEventListener('click', () => flyTo([l.latitude, l.longitude], lakeMarkers[i]));
+    li.appendChild(b); lakeList.appendChild(li);
+  });
   const evList = $('events');
   EV.forEach((e, i) => {
     const li = document.createElement('li'), b = document.createElement('button');
@@ -410,6 +446,15 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
     if (!q) return;
     const n = norm(q);
     const hits = feats.filter(s => norm(s.name + ' ' + s.zone).includes(n)).slice(0, 8);
+    LL.forEach((l, i) => {
+      if (!norm(l.lake + ' lake ' + l.now).includes(n)) return;
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = `<span class="ring" style="flex:none"></span><span><strong>${esc(l.lake)} lake</strong><small>Lost lake, now ${esc(l.now)}</small></span>`;
+      b.addEventListener('click', () => flyTo([l.latitude, l.longitude], lakeMarkers[i]));
+      li.appendChild(b); results.appendChild(li);
+    });
+    if (!hits.length && results.children.length) return;
     if (!hits.length) { results.innerHTML = `<li class="empty">No flood spot matches "${esc(q)}". Try an area name like Koramangala or Hebbal.</li>`; return; }
     for (const s of hits) {
       const li = document.createElement('li'), b = document.createElement('button');
