@@ -4,146 +4,183 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Where Bengaluru floods</title>
-<meta name="description" content="BBMP's flood-prone spots, checked against 40 years of satellite lake records.">
+<meta name="description" content="Bengaluru's official flood spots, tested against 40 years of satellite lake records and the shape of the ground.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Where Bengaluru floods">
+<meta property="og:description" content="The city's flood spots are no closer to lost lakes than anywhere else. What they share is low ground.">
+<meta property="og:image" content="https://nehanaveen13.github.io/bengaluru-lost-lakes/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d181d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2313232b'/%3E%3Cpath d='M5 13c4-4 7-4 11 0s7 4 11 0' fill='none' stroke='%235b9bd5' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='22' r='4.5' fill='%239b59cf' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Public+Sans:wght@400;500;700&display=swap">
 <style>
 /* VOICE: a calm field guide; plain words, one finding at a time.
-   IDEA: a monsoon field notebook laid on the city map: four pages you turn, then free exploring.
-   PICTURE: the full-bleed map, recoloured so water is lake blue, lost water is ochre, flood spots are monsoon plum.
-   COLOUR and TYPE: rain-washed grey paper, lake blue, ochre, plum; Familjen Grotesk for headings, Public Sans for reading.
-   LAYOUT: map fills the screen; a floating notebook on the left (a bottom sheet on phones); the legend follows the page you are on. */
+   IDEA: a survey sheet laid over the city. The ground itself is drawn: valleys carry a purple wash,
+         and every flood spot is one dot, the same dot on the map and in the chart.
+   PICTURE: the full-bleed map inside the city limits; water in lake blue, lost water in ochre, flood spots in plum.
+   COLOUR and TYPE: rain-washed grey paper; Familjen Grotesk for headings, Public Sans for reading.
+   LAYOUT: map fills the screen; a floating notebook on the left (a bottom sheet on phones); map key bottom right. */
 :root{color-scheme:light dark;
   --paper:light-dark(#eef2f3,#0d181d);--surface:light-dark(#ffffff,#142229);--ink:light-dark(#13232b,#e4edf0);
   --muted:light-dark(#566870,#93a6ae);--line:light-dark(#dde5e8,#24363f);--soft:light-dark(#f3f6f7,#1a2c34);
   --lake:light-dark(#2c6ea8,#5b9bd5);--lost:#c9952f;--came:light-dark(#a9bfcc,#4b6573);
-  --spot:light-dark(#6b2f8c,#b07fd3);--spot-deep:light-dark(#3b145a,#e2c4f5);--spot-mid:light-dark(#8f55b0,#9a68bf);
-  --spot-light:light-dark(#d9c6e5,#5a3d6e);--rand:light-dark(#8d999f,#6f8089);
-  --shadow:0 1px 2px rgb(10 30 40/.08),0 12px 32px rgb(10 30 40/.14);
-  --r:18px}
+  --spot:light-dark(#6b2f8c,#9b59cf);--rand:light-dark(#7a8990,#8a9aa2);
+  --shadow:0 1px 2px rgb(10 30 40/.08),0 12px 32px rgb(10 30 40/.16);--r:18px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--paper);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
 #map{position:fixed;inset:0;background:var(--paper)}
-h1,h2,.num{font-family:"Familjen Grotesk",system-ui,sans-serif}
+h1,h2,.num,summary{font-family:"Familjen Grotesk",system-ui,sans-serif}
 button,input{font:inherit;color:inherit}
+a{color:inherit;text-underline-offset:2px}
 :focus-visible{outline:3px solid var(--lake);outline-offset:2px}
 
-.sheet{position:fixed;z-index:1000;top:16px;left:16px;bottom:16px;width:400px;display:flex;flex-direction:column;
-  background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.sheet{position:fixed;z-index:1000;top:16px;left:16px;bottom:16px;width:420px;display:flex;flex-direction:column;background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
 .head{padding:22px 24px 0}
-h1{font-size:32px;line-height:1.04;font-weight:700;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
-.sub{color:var(--muted);margin:0 0 18px;font-size:15px}.sub a{color:inherit;text-underline-offset:2px;white-space:nowrap}
+h1{font-size:30px;line-height:1.05;font-weight:700;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14.5px;line-height:1.45}
 .handle{display:none}
-
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 24px;padding:4px;background:var(--soft);border-radius:12px}
-.tabs button{border:0;background:none;border-radius:9px;padding:8px 4px;cursor:pointer;font-size:14px;color:var(--muted);min-height:40px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
+.tabs button{border:0;background:none;border-radius:9px;padding:7px 4px;cursor:pointer;font-size:14px;color:var(--muted);min-height:44px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
 .tabs button b{font:600 12px/1 "Familjen Grotesk",sans-serif;opacity:.75}
-.tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(10 30 40/.12)}
-
-.pages{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px 24px 8px}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(10 30 40/.14)}
+.pages{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px 24px 10px}
 .page{display:none}
 .page.on{display:block;animation:in .35s ease both}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-h2{font-size:22px;line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+h2{font-size:23px;line-height:1.14;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
 .page p{margin:0 0 12px}
-.page .note{font-size:14px;color:var(--muted)}
+.note{font-size:14px;color:var(--muted)}
+.key{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.key.sq{border-radius:3px}
+.key.dash{width:0;height:12px;border-radius:0;border-left:2px dashed var(--muted);vertical-align:-2px}
 
-.compare{margin:16px 0 14px;display:grid;gap:10px}
-.row{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3em;align-items:center;gap:10px;font-size:14px}
-.track{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
-.fill{height:100%;border-radius:6px;width:0;transition:width .8s cubic-bezier(.2,.7,.2,1)}
-.row .num{font-size:18px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+figure{margin:14px 0 12px}
+figcaption{font-size:13.5px;font-weight:700;margin-bottom:2px}
+.chart{display:block;width:100%;overflow:visible}
+.chart text{font:12px "Public Sans",sans-serif;fill:var(--muted)}
+.chart .lab{fill:var(--ink);font-weight:500}
+.chart .d{fill:var(--spot);stroke:var(--surface);stroke-width:1.5;cursor:pointer}
+.chart .d.on{stroke:var(--ink);stroke-width:2}
+.clegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:4px}
 .verdict{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:15px;margin-bottom:12px}
 .verdict i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px}
+.pages details{border-top:1px solid var(--line);padding:10px 0}
+.pages details:last-of-type{border-bottom:1px solid var(--line);margin-bottom:12px}
+summary{cursor:pointer;font-weight:600;font-size:15px;min-height:28px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px 0;transition:transform .2s}
+details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+.pages details ul:not(.list){margin:8px 0 2px;padding-left:18px;font-size:14px}
+.pages details li{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}
+th,td{text-align:right;padding:5px 0 5px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-weight:400}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{color:var(--muted);font-size:12.5px}
 
-.search{position:relative;margin:4px 0 14px}
+.check{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.reading{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.big{display:flex;align-items:baseline;gap:0 8px;flex-wrap:wrap;margin-bottom:4px}
+.num{font-size:28px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.reading p{font-size:14px;margin:0 0 6px}
+.meter{height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--spot) 55%,transparent),var(--soft) 60%);margin:10px 0 4px;position:relative}
+.meter i{position:absolute;top:-3px;width:4px;height:14px;border-radius:2px;background:var(--ink);transform:translateX(-2px)}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.prof{margin-top:8px}
+.prof svg{display:block;width:100%;height:auto}
+.prof text{font:11px "Public Sans",sans-serif;fill:var(--muted)}
+.search{position:relative;margin:2px 0 8px}
 .search input{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 14px 0 40px;font-size:16px}
 .search svg{position:absolute;left:13px;top:14px;width:18px;height:18px;color:var(--muted)}
-.results{list-style:none;margin:0;padding:0}
-.results button,.events button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;width:100%;padding:10px 10px;margin:0 -10px;border-radius:10px;width:calc(100% + 20px)}
-.results button:hover,.events button:hover,.results button:focus-visible,.events button:focus-visible{background:var(--soft)}
-.results small,.events small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
-.results strong,.events strong{display:block;font-weight:700;font-size:15px;line-height:1.3}
-.pip{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
-.evn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--surface);font:600 13px/1 "Familjen Grotesk",sans-serif}
-.events{list-style:none;margin:0 0 8px;padding:0}
+.list{list-style:none;margin:0;padding:0}
+.pages details .list{padding-top:4px}
+.pages details .list li{margin:0}
+.list button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;width:calc(100% + 20px);padding:9px 10px;margin:0 -10px;border-radius:10px}
+.list button:hover,.list button:focus-visible{background:var(--soft)}
+.list small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+.list strong{display:block;font-weight:700;font-size:15px;line-height:1.3}
+.pip{flex:none;width:12px;height:12px;border-radius:50%;background:var(--spot);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.evn{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--surface);font:600 12px/1 "Familjen Grotesk",sans-serif}
+.ring{flex:none;display:inline-block;width:16px;height:16px;border-radius:50%;border:2.5px dashed var(--lost);background:color-mix(in srgb,var(--lost) 22%,transparent)}
 .empty{color:var(--muted);font-size:14px;padding:6px 0}
-h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
 
 .foot{display:flex;align-items:center;gap:10px;padding:14px 24px 18px;border-top:1px solid var(--line)}
 .btn{border:0;border-radius:12px;min-height:44px;padding:0 18px;cursor:pointer;font-weight:700;font-size:15px;white-space:nowrap}
 .primary{background:var(--ink);color:var(--surface);margin-left:auto}
+.quiet{background:var(--soft);color:var(--ink)}
 .ghost{background:none;color:var(--muted);padding:0 10px}
 .ghost:disabled{visibility:hidden}
 
-.legend{position:fixed;z-index:999;right:16px;bottom:30px;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;font-size:13px;min-width:210px}
-.legend .k{display:grid;grid-template-columns:18px 1fr;gap:7px 10px;align-items:center}
-.sw{width:16px;height:12px;border-radius:3px}
-.dt{width:12px;height:12px;border-radius:50%;justify-self:center}
-.ramp{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0 4px}
-.ramp span{flex:1}
-.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
-.legend .t{font-weight:700;margin-bottom:8px;font-size:13px}
-
+.legend{position:fixed;z-index:999;right:16px;bottom:30px;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;font-size:13px;width:244px}
+.legend>summary{display:none}
+.lg{display:flex;gap:10px;align-items:flex-start;padding:3px 0}
+label.lg{cursor:pointer}
+.lg input{flex:none;width:16px;height:16px;margin:1px 0 0;accent-color:var(--spot)}
+.rows{flex:1;display:grid;gap:6px}
+.row{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.row .sw{width:16px;height:12px;border-radius:3px;justify-self:center}
+.row .dt{width:11px;height:11px;border-radius:50%;justify-self:center}
+.row .ln{width:16px;height:0;border-top:2px solid var(--ink);opacity:.7;justify-self:center}
+.row .ring,.row .evn{justify-self:center}
 .tools{position:fixed;z-index:999;right:16px;top:16px;display:flex;gap:8px}
-.chip{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--surface);box-shadow:var(--shadow);cursor:pointer;font-size:14px;font-weight:700}
+.chip{height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--surface);box-shadow:var(--shadow);cursor:pointer;font-size:14px;font-weight:700}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+#tip{position:fixed;z-index:2000;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.35;box-shadow:var(--shadow);max-width:240px}
+#tip b{display:block}
 
 .leaflet-container{font:inherit;background:var(--paper)}
 .leaflet-control-zoom{border:0!important;box-shadow:var(--shadow)!important;border-radius:12px!important;overflow:hidden}
-.leaflet-control-zoom a{background:var(--surface)!important;color:var(--ink)!important;width:38px!important;height:38px!important;line-height:38px!important;border-color:var(--line)!important}
+.leaflet-control-zoom a{background:var(--surface)!important;color:var(--ink)!important;width:40px!important;height:40px!important;line-height:40px!important;border-color:var(--line)!important}
 .leaflet-top.leaflet-right{top:64px}
 .leaflet-popup-content-wrapper{background:var(--surface);color:var(--ink);border-radius:14px;box-shadow:var(--shadow)}
 .leaflet-popup-tip{background:var(--surface)}
-.leaflet-popup-content{margin:14px 16px;font-size:14px;line-height:1.45;min-width:220px}
+.leaflet-popup-content{margin:14px 16px;font-size:14px;line-height:1.45;width:250px!important}
 .pop h4{font:600 17px/1.2 "Familjen Grotesk",sans-serif;margin:0 0 2px}
 .pop .z{color:var(--muted);font-size:13px;margin:0 0 10px}
-.pop .big{display:flex;align-items:baseline;gap:8px;margin:0 0 4px}
-.pop .big .num{font-size:26px;font-weight:700;letter-spacing:-.01em}
 .pop p{margin:0 0 6px}
 .pop .q{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
-.leaflet-control-attribution{background:color-mix(in srgb,var(--surface) 80%,transparent)!important;color:var(--muted)!important;font-size:11px}
-.leaflet-control-attribution a{color:inherit!important}
-.lakeicon{display:grid!important;place-items:center}
-.lakeicon svg{width:30px;height:30px;overflow:visible;filter:drop-shadow(0 1px 2px rgb(0 0 0/.35))}
 .leaflet-tooltip.tip{background:var(--ink);color:var(--surface);border:0;border-radius:10px;padding:7px 10px;font:500 13px/1.35 "Public Sans",sans-serif;box-shadow:var(--shadow);white-space:nowrap}
 .leaflet-tooltip.tip b{font-weight:700;display:block}
 .leaflet-tooltip-top.tip:before{border-top-color:var(--ink)}
-.ring{width:16px;height:16px;border-radius:50%;border:2.5px dashed var(--lost);justify-self:center;background:color-mix(in srgb,var(--lost) 22%,transparent)}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--surface) 80%,transparent)!important;color:var(--muted)!important;font-size:11px}
+.leaflet-control-attribution a{color:inherit!important}
 .evicon{background:var(--ink);color:var(--surface);border:2px solid var(--surface);border-radius:50%;display:grid!important;place-items:center;font:600 12px/1 "Familjen Grotesk",sans-serif;box-shadow:0 2px 6px rgb(0 0 0/.3)}
+.lakeicon{display:grid!important;place-items:center}
+.lakeicon svg{width:30px;height:30px;overflow:visible;filter:drop-shadow(0 1px 2px rgb(0 0 0/.35))}
+.pinicon svg{width:34px;height:34px;overflow:visible;filter:drop-shadow(0 2px 3px rgb(0 0 0/.4))}
 
 @media (max-width:760px){
-  .sheet{top:auto;left:0;right:0;bottom:0;width:auto;height:var(--sheet-h,52vh);border-radius:20px 20px 0 0;transition:height .3s ease}
-  .sheet.min{--sheet-h:148px}
+  .sheet{top:auto;left:0;right:0;bottom:0;width:auto;height:var(--sheet-h,54vh);border-radius:20px 20px 0 0;transition:height .3s ease}
+  .sheet.min{--sheet-h:150px}
   .handle{display:block;border:0;background:none;width:100%;height:22px;cursor:pointer;padding:0}
   .handle span{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
   .head{padding:4px 18px 0}
-  h1{font-size:24px}.sub{font-size:14px;margin-bottom:12px}
+  h1{font-size:23px}.sub{font-size:13.5px;margin-bottom:10px}
   .tabs{margin:0 18px}.pages{padding:16px 18px 6px}.foot{padding:10px 18px 14px}
-  .legend{left:12px;right:auto;top:12px;bottom:auto;min-width:0;max-width:calc(100% - 140px);padding:10px 12px}
+  .legend{left:12px;right:auto;top:12px;bottom:auto;width:auto;max-width:calc(100% - 130px);padding:0 12px;font-size:12.5px}
+  .legend>summary{display:flex;min-height:36px;font-size:13px;gap:10px}
+  .legend[open]{padding-bottom:10px}
   .tools{right:12px;top:12px}
   .chip{height:36px;padding:0 12px;font-size:13px}
   .leaflet-top.leaflet-right{display:none}
 }
-@media (prefers-reduced-motion:reduce){.page.on{animation:none}.fill{transition:none}.sheet{transition:none}}
+@media (prefers-reduced-motion:reduce){.page.on{animation:none}.sheet{transition:none}summary::after{transition:none}}
 </style>
 </head>
 <body>
-<div id="map" role="region" aria-label="Map of Bengaluru flood spots and lake history"></div>
+<div id="map" role="region" aria-label="Map of Bengaluru: flood spots, lake history and low ground"></div>
 
-<div class="tools">
-  <button class="chip" id="satBtn" aria-pressed="false" type="button">Satellite</button>
-</div>
+<div class="tools"><button class="chip" id="satBtn" aria-pressed="false" type="button">Satellite</button></div>
 
 <aside class="sheet" id="sheet" aria-label="Story and controls">
   <button class="handle" id="handle" type="button" aria-label="Expand or collapse panel"><span></span></button>
   <div class="head">
     <h1>Where Bengaluru floods</h1>
-    <p class="sub">BBMP's flood-prone spots, checked against 40 years of satellite lake records. <a href="https://github.com/nehanaveen13/bengaluru-lost-lakes">How this was made</a></p>
+    <p class="sub">The city's official flood spots, tested against 40 years of satellite lake records and the shape of the ground. <a href="https://github.com/nehanaveen13/bengaluru-lost-lakes">How this was made</a></p>
   </div>
   <div class="tabs" role="tablist" aria-label="Story steps">
     <button role="tab" id="tab-0" aria-controls="page-0" aria-selected="true" type="button"><b>1</b>Claim</button>
@@ -155,110 +192,137 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
   <div class="pages" id="pages">
     <section class="page on" id="page-0" role="tabpanel" aria-labelledby="tab-0">
       <h2>"The city floods where its lakes used to be."</h2>
-      <p>Every monsoon this gets said about Bengaluru, and there is a reason: IISc counted 209 lakes in the city that had fallen to 93 by 2011.</p>
-      <p>The map shows every patch of water satellites have seen here since 1984. <strong style="color:var(--lake)">Blue</strong> is still there. <strong style="color:var(--lost)">Ochre</strong> has disappeared.</p>
-      <p><span class="ring" style="display:inline-block;vertical-align:-3px;margin-right:6px"></span><strong>Dashed rings</strong> mark 11 lakes recorded as built over: Majestic bus stand, Kanteerava stadium, KR Market and more. Most vanished before satellites started watching, so they show up only as pins. Hover over one to see what stands there now.</p>
+      <p>Every monsoon someone says this about Bengaluru, and with reason: IISc counted 209 lakes in the city that had fallen to 93 by 2011.</p>
+      <p>The map shows every patch of water satellites have seen here since 1984. <span class="key sq" style="background:var(--lake)"></span><strong>Blue</strong> is still there. <span class="key sq" style="background:var(--lost)"></span><strong>Ochre</strong> has disappeared.</p>
+      <p><span class="ring" style="vertical-align:-3px;margin-right:6px"></span><strong>Dashed rings</strong> mark <span data-n="lakes.n_lakes">11</span> lakes recorded as built over, placed at what stands there now: Majestic bus stand, Kanteerava stadium, KR Market. Most vanished before satellites started watching, so they appear only as rings.</p>
       <p class="note">If the claim is right, the places that flood should sit on or near the ochre and the rings.</p>
     </section>
 
     <section class="page" id="page-1" role="tabpanel" aria-labelledby="tab-1">
       <h2>Are flood spots closer to old lakes than anywhere else?</h2>
-      <p>BBMP lists <strong style="color:var(--spot)">186 flood-prone spots</strong> with usable locations. They are compared with <strong style="color:var(--rand)">989 random spots</strong> spread over the same part of the city.</p>
-      <div class="compare" aria-label="Share with water within 500 metres since 1984">
-        <div class="row"><span>Flood spots</span><div class="track"><div class="fill" data-w="31" style="background:var(--spot)"></div></div><span class="num" id="w-h">31%</span></div>
-        <div class="row"><span>Random spots</span><div class="track"><div class="fill" data-w="34" style="background:var(--rand)"></div></div><span class="num" id="w-r">34%</span></div>
-      </div>
-      <div class="verdict"><i style="background:var(--rand)"></i><span>Share with water within 500 m at any time since 1984. <strong>No real difference</strong>: flood spots are not closer to old lakes.</span></div>
+      <div class="verdict"><i style="background:var(--rand)"></i><span><strong>No.</strong> <span data-n="water_500.hot" data-f="pct">31%</span> of flood spots have had water within 500 m since 1984, against <span data-n="water_500.city" data-f="pct">37%</span> of random points in the city. If anything, flood spots sit a little farther from it.</span></div>
+      <figure>
+        <figcaption>How far each flood spot is from the nearest water</figcaption>
+        <svg class="chart" id="chart-dist" role="img" aria-label="Dot histogram: flood spots follow much the same spread of distances to water as random points"></svg>
+        <div class="clegend"><span><span class="key" style="background:var(--spot)"></span>Flood spot</span><span><span class="key sq" style="background:var(--rand);opacity:.45"></span>If like random points</span><span><span class="key dash"></span>Typical</span></div>
+      </figure>
+      <p class="note">Each dot is one of the <span data-n="n_hotspots">186</span> flood-prone spots BBMP lists with a usable location, the same dot as on the map. The grey shape is where the dots would stack if they were scattered like <span data-n="n_city">986</span> random points in the city. Hover over a dot to find it.</p>
+      <details>
+        <summary>See the numbers</summary>
+        <table><thead><tr><th>Since 1984</th><th>Flood spots</th><th>Random points</th></tr></thead><tbody>
+          <tr><td>Water within 500 m</td><td data-n="water_500.hot" data-f="pct"></td><td data-n="water_500.city" data-f="pct"></td></tr>
+          <tr><td>Water within 150 m</td><td data-n="water_150.hot" data-f="pct"></td><td data-n="water_150.city" data-f="pct"></td></tr>
+          <tr><td>Lost water within 150 m</td><td data-n="lost_150.hot" data-f="pct"></td><td data-n="lost_150.city" data-f="pct"></td></tr>
+          <tr><td>Typical distance to water</td><td data-n="dist_median.hot" data-f="m"></td><td data-n="dist_median.city" data-f="m"></td></tr>
+        </tbody></table>
+      </details>
     </section>
 
     <section class="page" id="page-2" role="tabpanel" aria-labelledby="tab-2">
-      <h2>What flood spots share is low ground.</h2>
-      <p>Each flood spot is now shaded by how far it sits below the land within 500 m. The stronger the colour, the deeper the dip that water runs into.</p>
-      <div class="compare" aria-label="Share sitting at least 1 metre below surroundings">
-        <div class="row"><span>Flood spots</span><div class="track"><div class="fill" data-w="59" style="background:var(--spot)"></div></div><span class="num" id="d-h">59%</span></div>
-        <div class="row"><span>Random spots</span><div class="track"><div class="fill" data-w="40" style="background:var(--rand)"></div></div><span class="num" id="d-r">40%</span></div>
-      </div>
-      <div class="verdict"><i style="background:var(--spot)"></i><span>Share sitting at least 1 m below their surroundings. The typical flood spot is <strong>2 m lower</strong> than the land around it; the typical random spot is level.</span></div>
-      <p class="note">The lake story may still hold, just earlier than 1984 or in drains too narrow for a 30 m satellite pixel to see. <span id="ll-note">8 of the 11 named lost lakes have a BBMP flood spot within 1 km, but so do 65% of random spots in the central city, and 11 lakes are too few to settle it.</span></p>
+      <h2>They sit in the valleys.</h2>
+      <div class="verdict"><i style="background:var(--spot)"></i><span><span data-n="dip.hot" data-f="pct">60%</span> of flood spots sit at least 1 m below the land around them, against <span data-n="dip.city" data-f="pct">39%</span> of random points. Look wider and it gets clearer: against the land within 1 km it is <strong><span data-n="radii.1000.hot" data-f="pct">75%</span> vs <span data-n="radii.1000.city" data-f="pct">42%</span></strong>.</span></div>
+      <figure>
+        <figcaption>How high each flood spot sits compared with the land within 500 m</figcaption>
+        <svg class="chart" id="chart-rel" role="img" aria-label="Dot histogram: flood spots are shifted towards lower ground than random points"></svg>
+        <div class="clegend"><span><span class="key" style="background:var(--spot)"></span>Flood spot</span><span><span class="key sq" style="background:var(--rand);opacity:.45"></span>If like random points</span><span><span class="key dash"></span>Typical</span></div>
+      </figure>
+      <p class="note">The same dots, asked a new question. On the map, the <span class="key sq" style="background:var(--spot);opacity:.45"></span>purple wash is ground lower than its surroundings, worked out from satellite elevation data.</p>
+      <details>
+        <summary>How hard was this tested?</summary>
+        <ul>
+          <li>Against points in the same neighbourhood (300 to 1,500 m away), <span data-n="matched.lower_pct" data-f="pct"></span> of flood spots are the lower of the two. Chance would give 50%.</li>
+          <li>Averaging the ground over 150 m first, so single buildings and road cuts don't count: <span data-n="smooth.hot" data-f="pct"></span> vs <span data-n="smooth.city" data-f="pct"></span>.</li>
+          <li>Counting only spots at least 250 m apart (<span data-n="declustered.n"></span> of <span data-n="n_hotspots"></span>): <span data-n="declustered.hot" data-f="pct"></span> vs <span data-n="dip.city" data-f="pct"></span>.</li>
+          <li>The gap of <span data-n="bootstrap_gap.gap"></span> points has a 95% range of <span data-n="bootstrap_gap.lo"></span> to <span data-n="bootstrap_gap.hi"></span>.</li>
+        </ul>
+      </details>
+      <p class="note" style="margin-top:12px">Where this leaves the lake story: Bengaluru's old lakes were built in chains down these same valleys, so it may hold in a form satellites can't see. The named lost lakes don't settle it: <span data-n="lakes.lakes_with_spot_within_1km"></span> of <span data-n="lakes.n_lakes"></span> have a flood spot within 1 km, and so do <span data-n="lakes.baseline_pct" data-f="pct"></span> of random points in the same part of town.</p>
     </section>
 
     <section class="page" id="page-3" role="tabpanel" aria-labelledby="tab-3">
-      <h2>Find a place</h2>
+      <h2>Check any place</h2>
+      <div class="check">
+        <span style="flex:1 1 180px">Click anywhere on the map to read the ground there.</span>
+        <button class="btn quiet" id="locate" type="button">Use my location</button>
+      </div>
+      <div id="reading" aria-live="polite"></div>
       <div class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Silk Board, Majestic, HSR..." autocomplete="off" aria-label="Search flood spots and news events">
+        <input id="q" type="search" placeholder="Silk Board, Majestic, HSR..." autocomplete="off" aria-label="Search flood spots, lost lakes and news events">
       </div>
-      <ul class="results" id="results" aria-live="polite"></ul>
-      <h3>Lost lakes</h3>
-      <ul class="events" id="lakes"></ul>
-      <h3 id="evh">Floods in the news</h3>
-      <ul class="events" id="events"></ul>
-      <h3>About this map</h3>
-      <p class="note">By Neha Naveen. Flood spots: BBMP Storm Water Drain department, 2020 list, via Citizen Matters (18 of its 209 points could not be placed and are left out). Water: EC JRC/Google Global Surface Water, 1984 to 2021. Elevation: Terrarium tiles (SRTM). A planning aid, not an official warning.</p>
-      <p class="note"><a href="https://github.com/nehanaveen13/bengaluru-lost-lakes">Method, data and code on GitHub</a></p>
+      <ul class="list" id="results" aria-live="polite"></ul>
+      <details><summary>Deepest dips on BBMP's list</summary><ul class="list" id="deepest"></ul></details>
+      <details><summary>Lost lakes</summary><ul class="list" id="lakes"></ul></details>
+      <details><summary>Floods in the news</summary><ul class="list" id="events"></ul></details>
+      <p class="note">By Neha Naveen. Flood spots: BBMP Storm Water Drain department's 2020 list, via Citizen Matters (<span data-n="n_unplaced"></span> of its <span data-n="n_listed"></span> points could not be placed and are left out). Water: EC JRC/Google Global Surface Water, 1984 to 2021. Elevation: Terrarium tiles (SRTM). City limits: DataMeet. A reading of the ground, not an official flood warning.</p>
     </section>
   </div>
 
   <div class="foot">
     <button class="btn ghost" id="prev" type="button" disabled>Back</button>
-    <button class="btn primary" id="next" type="button">Next</button>
+    <button class="btn primary" id="next" type="button">Next: the test</button>
   </div>
 </aside>
 
-<div class="legend" id="legend" aria-live="polite"></div>
+<details class="legend" id="legend"><summary>Map key</summary><div id="legend-body"></div></details>
+<div id="tip" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="data/points.js"></script>
-<script src="data/events.js"></script>
-<script src="data/point_metrics.js"></script>
-<script src="data/results.js"></script>
-<script src="data/random.js"></script>
-<script src="data/lost_lakes.js"></script>
-<script src="data/city.js"></script>
+<script src="data/data.js"></script>
+<script src="tools/measure.js"></script>
 <script>
 {
+  const D = window.DATA, M = window.Measure, R = D.results;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
   const css = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
+  const rgb = n => (css(n).match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
   const isDark = () => document.documentElement.dataset.theme === 'dark' ||
     (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const narrow = () => innerWidth <= 760;
+  const p0 = x => Math.floor(x + 0.5);
+  const minus = s => String(s).replace('-', '−');
+  const height = (v, what) => v === 0 ? `level with ${what}` : `${Math.abs(v).toFixed(1)} m ${v < 0 ? 'below' : 'above'} ${what}`;
+  const metres = m => m < 1000 ? p0(m) + ' m' : (m / 1000).toFixed(1) + ' km';
+  const km = (a, b, c, d) => { const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
 
-  // numbers from the analysis, if present
-  const R = window.RESULTS;
-  if (R) {
-    $('w-h').textContent = R.water_500m_hot + '%'; $('w-r').textContent = R.water_500m_rand + '%';
-    $('d-h').textContent = R.dip_hot + '%'; $('d-r').textContent = R.dip_rand + '%';
-    const f = document.querySelectorAll('.fill');
-    f[0].dataset.w = R.water_500m_hot; f[1].dataset.w = R.water_500m_rand;
-    f[2].dataset.w = R.dip_hot; f[3].dataset.w = R.dip_rand;
+  // ---------- numbers in the text come straight from the analysis ----------
+  const get = (o, path) => path.split('.').reduce((a, k) => a?.[k], o);
+  for (const el of document.querySelectorAll('[data-n]')) {
+    const v = get(R, el.dataset.n) ?? get(D, el.dataset.n); if (v == null) continue;
+    el.textContent = el.dataset.f === 'pct' ? p0(v) + '%' : el.dataset.f === 'm' ? p0(v) + ' m' : p0(v);
   }
 
   // ---------- map ----------
-  const map = L.map('map', {zoomControl: false, preferCanvas: true, attributionControl: true, zoomSnap: 0.25});
+  const cityB = L.latLngBounds(D.city);
+  const map = L.map('map', {zoomControl: false, preferCanvas: true, zoomSnap: 0.25, minZoom: 10, maxZoom: 17,
+    maxBounds: cityB.pad(3), maxBoundsViscosity: 0.8});
   L.control.zoom({position: 'topright'}).addTo(map);
-  const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+  for (const [name, z] of [['wash', 250], ['water', 260], ['labels', 340], ['mask', 350]]) {
+    map.createPane(name).style.zIndex = z; map.getPane(name).style.pointerEvents = 'none';
+  }
+  const esri = p => `https://server.arcgisonline.com/ArcGIS/rest/services/${p}/MapServer/tile/{z}/{y}/{x}`;
   const credit = 'Basemap: Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
-  const bases = {
-    light: L.tileLayer(esri + 'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19, maxNativeZoom: 16, attribution: credit}),
-    dark: L.tileLayer(esri + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19, maxNativeZoom: 16, attribution: credit}),
-    sat: L.tileLayer(esri + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19, attribution: 'Imagery: Esri, Maxar, Earthstar Geographics'})
+  const base = {
+    light: L.tileLayer(esri('Canvas/World_Light_Gray_Base'), {maxNativeZoom: 16, maxZoom: 19, attribution: credit}),
+    dark: L.tileLayer(esri('Canvas/World_Dark_Gray_Base'), {maxNativeZoom: 16, maxZoom: 19, attribution: credit}),
+    sat: L.tileLayer(esri('World_Imagery'), {maxZoom: 19, attribution: 'Imagery: Esri, Maxar, Earthstar Geographics'})
   };
-  let base = isDark() ? bases.dark : bases.light;
-  base.addTo(map);
+  const names = {
+    light: L.tileLayer(esri('Canvas/World_Light_Gray_Reference'), {pane: 'labels', maxNativeZoom: 16, maxZoom: 19}),
+    dark: L.tileLayer(esri('Canvas/World_Dark_Gray_Reference'), {pane: 'labels', maxNativeZoom: 16, maxZoom: 19}),
+    sat: L.tileLayer(esri('Reference/World_Boundaries_and_Places'), {pane: 'labels', maxZoom: 19})
+  };
+  let sat = false, baseOn, namesOn;
+  const setBase = () => {
+    const k = sat ? 'sat' : isDark() ? 'dark' : 'light';
+    if (baseOn) { map.removeLayer(baseOn); map.removeLayer(namesOn); }
+    baseOn = base[k].addTo(map); namesOn = names[k].addTo(map);
+  };
+  setBase();
 
-  // Water history, recoloured from the JRC "transitions" tiles into this map's palette
-  const PAL = [[0,0,221],[34,177,76],[209,45,62],[153,217,234],[181,230,29],[230,161,170],[255,127,39],[255,201,14],[127,127,127],[195,195,195]];
-  const hex = c => (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
-  let WATER_COL = {};
-  const setWaterColours = () => {
-    const still = hex(css('--lake')), lost = hex(css('--lost')), came = hex(css('--came'));
-    // class: 1 perm, 2 new perm, 3 lost perm, 4 seasonal, 5 new seasonal, 6 lost seasonal, 7 seas->perm, 8 perm->seas, 9/10 ephemeral
-    WATER_COL = {1: still, 2: still, 4: still, 5: still, 7: still, 8: still, 3: lost, 6: lost, 9: came, 10: came};
-  };
-  setWaterColours();
   const imgCache = new Map();
   const loadImg = url => {
     if (!imgCache.has(url)) imgCache.set(url, new Promise((res, rej) => {
@@ -266,243 +330,365 @@ h3{font:600 15px/1.3 "Familjen Grotesk",sans-serif;margin:18px 0 6px}
     }));
     return imgCache.get(url);
   };
-  const WaterLayer = L.GridLayer.extend({
+
+  // Water history: the JRC "transitions" tiles, redrawn in this map's three colours
+  let waterCol = {};
+  const setWaterCol = () => { const s = rgb('--lake'), l = rgb('--lost'), c = rgb('--came'); waterCol = {1: s, 2: s, 4: s, 5: s, 7: s, 8: s, 3: l, 6: l, 9: c, 10: c}; };
+  setWaterCol();
+  const water = new (L.GridLayer.extend({
     createTile(c, done) {
       const t = document.createElement('canvas'); t.width = t.height = 256;
-      const z = Math.min(c.z, 13), k = 2 ** (c.z - z);
-      const px = Math.floor(c.x / k), py = Math.floor(c.y / k);
-      loadImg(`https://storage.googleapis.com/global-surface-water/tiles2021/transitions/${z}/${px}/${py}.png`).then(img => {
-        const g = t.getContext('2d');
-        g.imageSmoothingEnabled = false;
-        const s = 256 / k;
+      const z = Math.min(c.z, 13), k = 2 ** (c.z - z), s = 256 / k;
+      loadImg(`https://storage.googleapis.com/global-surface-water/tiles2021/transitions/${z}/${Math.floor(c.x / k)}/${Math.floor(c.y / k)}.png`).then(img => {
+        const g = t.getContext('2d', {willReadFrequently: true}); g.imageSmoothingEnabled = false;
         g.drawImage(img, (c.x % k) * s, (c.y % k) * s, s, s, 0, 0, 256, 256);
         const d = g.getImageData(0, 0, 256, 256), a = d.data;
         for (let i = 0; i < a.length; i += 4) {
-          if (!a[i+3]) continue;
-          let best = 0, bd = 1e9;
-          for (let j = 0; j < 10; j++) { const p = PAL[j], e = (p[0]-a[i])**2 + (p[1]-a[i+1])**2 + (p[2]-a[i+2])**2; if (e < bd) { bd = e; best = j + 1; } }
-          const col = WATER_COL[best]; a[i] = col[0]; a[i+1] = col[1]; a[i+2] = col[2]; a[i+3] = 255;
+          if (!a[i + 3]) continue;
+          const col = waterCol[M.waterClass(a, i)]; a[i] = col[0]; a[i + 1] = col[1]; a[i + 2] = col[2]; a[i + 3] = 255;
         }
         g.putImageData(d, 0, 0); done(null, t);
       }).catch(() => done(null, t));
       return t;
     }
-  });
-  const water = new WaterLayer({maxZoom: 19, attribution: 'Water: EC JRC/Google'}).addTo(map);
+  }))({pane: 'water', maxZoom: 19, attribution: 'Water: EC JRC/Google'});
 
-  // City limits: dim everything outside BBMP's boundary and draw its edge
-  const CITY = (window.CITY_BOUNDARY || []).map(([lo, la]) => [la, lo]);
-  map.createPane('mask'); map.getPane('mask').style.zIndex = 350; map.getPane('mask').style.pointerEvents = 'none';
+  // Low ground: for every pixel, the average height within 150 m minus the average within 1 km.
+  // Worked out in the browser from elevation tiles one or more zoom levels coarser than the screen.
+  const heights = new Map();
+  const heightTile = (z, x, y) => {
+    const k = z + '/' + x + '/' + y;
+    if (!heights.has(k)) heights.set(k, loadImg(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`).then(img => {
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0);
+      const a = g.getImageData(0, 0, 256, 256).data, h = new Float32Array(65536);
+      for (let i = 0; i < 65536; i++) h[i] = a[i * 4] * 256 + a[i * 4 + 1] + a[i * 4 + 2] / 256 - 32768;
+      return h;
+    }).catch(() => null));
+    return heights.get(k);
+  };
+  const washes = new Map();
+  const washTile = (z, x, y) => {
+    const key = z + '/' + x + '/' + y;
+    if (!washes.has(key)) washes.set(key, (async () => {
+      const tiles = await Promise.all([-1, 0, 1].flatMap(dy => [-1, 0, 1].map(dx => heightTile(z, x + dx, y + dy))));
+      if (!tiles[4]) return null;
+      const N = 768, S = new Float64Array((N + 1) * (N + 1));   // summed-area table over the 3 x 3 tiles
+      let fill = 0; for (let i = 0; i < 65536; i += 97) fill += tiles[4][i]; fill /= Math.ceil(65536 / 97);
+      for (let gy = 0; gy < N; gy++) {
+        const r0 = Math.floor(gy / 256) * 3, o = (gy % 256) * 256;
+        let row = 0;
+        for (let gx = 0; gx < N; gx++) {
+          const src = tiles[r0 + Math.floor(gx / 256)];
+          row += src ? src[o + gx % 256] : fill;
+          S[(gy + 1) * (N + 1) + gx + 1] = S[gy * (N + 1) + gx + 1] + row;
+        }
+      }
+      const mpp = M.MPP * 2 ** (13 - z), a = Math.max(1, Math.round(150 / mpp)), b = Math.min(250, Math.max(a + 2, Math.round(1000 / mpp)));
+      const mean = (x, y, r) => (S[(y + r + 1) * (N + 1) + x + r + 1] - S[(y - r) * (N + 1) + x + r + 1] - S[(y + r + 1) * (N + 1) + x - r] + S[(y - r) * (N + 1) + x - r]) / ((2 * r + 1) ** 2);
+      const out = new Uint8ClampedArray(65536);
+      for (let py = 0; py < 256; py++) for (let px = 0; px < 256; px++) {
+        const v = mean(px + 256, py + 256, a) - mean(px + 256, py + 256, b);
+        out[py * 256 + px] = v < -0.8 ? Math.min(1, (-v - 0.8) / 9) ** 0.7 * 150 : 0;
+      }
+      return out;
+    })());
+    return washes.get(key);
+  };
+  const wash = new (L.GridLayer.extend({
+    createTile(c, done) {
+      const t = document.createElement('canvas'); t.width = t.height = 256;
+      const sz = Math.max(9, Math.min(12, c.z - 1)), k = 2 ** (c.z - sz), s = 256 / k;
+      washTile(sz, Math.floor(c.x / k), Math.floor(c.y / k)).then(alpha => {
+        if (alpha) {
+          const src = document.createElement('canvas'); src.width = src.height = 256;
+          const g = src.getContext('2d'), d = g.createImageData(256, 256), col = rgb('--spot');
+          for (let i = 0; i < 65536; i++) { d.data[i * 4] = col[0]; d.data[i * 4 + 1] = col[1]; d.data[i * 4 + 2] = col[2]; d.data[i * 4 + 3] = alpha[i]; }
+          g.putImageData(d, 0, 0);
+          const out = t.getContext('2d'); out.imageSmoothingQuality = 'high';
+          out.drawImage(src, (c.x % k) * s, (c.y % k) * s, s, s, 0, 0, 256, 256);
+        }
+        done(null, t);
+      }).catch(() => done(null, t));
+      return t;
+    }
+  }))({pane: 'wash', maxZoom: 19, attribution: 'Elevation: Mapzen Terrarium'});
+
+  // City limits: dim everything outside, draw the edge
   const maskRenderer = L.svg({pane: 'mask'});
   let mask, edge;
   const drawCity = () => {
-    if (!CITY.length) return;
     if (mask) { map.removeLayer(mask); map.removeLayer(edge); }
-    const world = [[-85, -180], [-85, 180], [85, 180], [85, -180]];
-    mask = L.polygon([world, CITY], {pane: 'mask', renderer: maskRenderer, interactive: false, stroke: false,
-      fillColor: css('--paper'), fillOpacity: isDark() ? .72 : .66}).addTo(map);
-    edge = L.polygon(CITY, {pane: 'mask', renderer: maskRenderer, interactive: false, fill: false,
-      color: css('--ink'), weight: 2, opacity: .7}).addTo(map);
+    mask = L.polygon([[[-85, -180], [-85, 180], [85, 180], [85, -180]], D.city], {pane: 'mask', renderer: maskRenderer, interactive: false, stroke: false, fillColor: css('--paper'), fillOpacity: isDark() ? 0.72 : 0.66}).addTo(map);
+    edge = L.polygon(D.city, {pane: 'mask', renderer: maskRenderer, interactive: false, fill: false, color: css('--ink'), weight: 2, opacity: 0.7}).addTo(map);
   };
   drawCity();
 
-  // Flood spots
-  const M = window.SPOT_METRICS || {};
-  const feats = (window.FLOOD_SPOTS?.features || []).map(f => {
-    const p = f.properties, [lon, lat] = f.geometry.coordinates;
-    return {...p, lat, lon, m: M[p.id]};
-  });
-  const dipColour = rel => rel == null ? css('--spot') : rel <= -3 ? css('--spot-deep') : rel <= -1 ? css('--spot') : rel < 1 ? css('--spot-mid') : css('--spot-light');
+  // ---------- ground readings (the same code the analysis uses) ----------
+  let reader;
+  const ground = () => reader || (reader = M.tileReader(M.ELEV_URL));
+  async function profileSvg(lat, lon) {
+    const [cx, cy] = M.globalPx(lat, lon), half = 27, n = 2 * half + 1;   // 27 px is about 500 m
+    const w = await ground().window(cx, cy, half);
+    const raw = Array.from({length: n}, (_, i) => M.elevAt(w, (half * n + i) * 4));
+    const h = raw.map((v, i) => (raw[Math.max(0, i - 1)] + v + raw[Math.min(n - 1, i + 1)]) / 3);
+    const lo = Math.min(...h), hi = Math.max(...h), pad = Math.max(0, (6 - (hi - lo)) / 2);
+    const W = 250, H = 58, x = i => i / (n - 1) * W, y = v => 6 + (1 - (v - lo + pad) / (hi - lo + 2 * pad)) * (H - 12);
+    const line = h.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+    return `<svg viewBox="0 0 ${W} ${H + 16}" role="img" aria-label="Ground profile from west to east, ${p0(lo)} to ${p0(hi)} metres above sea level">
+      <path d="${line}L${W} ${H}L0 ${H}Z" style="fill:var(--spot);opacity:.14"/><path d="${line}" style="fill:none;stroke:var(--spot);stroke-width:2;stroke-linejoin:round"/>
+      <line x1="${W / 2}" y1="${y(h[half]) + 6}" x2="${W / 2}" y2="${H}" style="stroke:var(--ink);opacity:.35"/>
+      <circle cx="${W / 2}" cy="${y(h[half])}" r="4.5" style="fill:var(--ink);stroke:var(--surface);stroke-width:2"/>
+      <text x="0" y="${H + 13}">West</text><text x="${W / 2}" y="${H + 13}" text-anchor="middle">1 km across, ${p0(lo)} to ${p0(hi)} m</text><text x="${W}" y="${H + 13}" text-anchor="end">East</text></svg>`;
+  }
+  const addProfile = (box, lat, lon) => profileSvg(lat, lon).then(s => { box.innerHTML = s; }).catch(() => { box.textContent = ''; });
+
+  // ---------- flood spots, random points, lost lakes, news ----------
+  const spots = D.spots, markers = [];
+  const spotR = s => s.severe ? 6.5 : 5;
   const spotLayer = L.layerGroup();
-  const markers = new Map();
-  for (const s of feats) {
-    const mk = L.circleMarker([s.lat, s.lon], {radius: 6, weight: 1.5, color: '#fff', fillOpacity: .95});
-    mk.bindPopup(() => popup(s), {maxWidth: 300});
-    const r = s.m?.rel_elev_m;
-    mk.bindTooltip(`<b>${esc(s.name)}</b>${r != null ? `${esc(Math.abs(r).toFixed(1))} m ${r < 0 ? 'below' : 'above'} the land around it` : esc(s.zone)}`,
-      {className: 'tip', direction: 'top', offset: [0, -6], opacity: 1});
-    markers.set(s.id, mk); spotLayer.addLayer(mk);
-  }
-  const popup = s => {
-    const m = s.m;
-    let body = '';
-    if (m) {
-      const r = m.rel_elev_m, dir = r < 0 ? 'below' : 'above';
-      body = `<div class="big"><span class="num">${esc(Math.abs(r).toFixed(1))} m</span><span>${dir} the land around it</span></div>
-        <p>Nearest water seen since 1984: ${m.dist_to_water_m >= 2000 ? 'more than 2 km away' : esc(Math.round(m.dist_to_water_m)) + ' m away'}</p>`;
-    }
-    const sev = s.severity === 'severe' ? 'Severe' : 'Moderate';
-    return `<div class="pop"><h4>${esc(s.name)}</h4><p class="z">${esc(s.zone)} zone, rated ${sev.toLowerCase()} by BBMP</p>${body}${s.remarks ? `<p class="q">BBMP note: ${esc(s.remarks)}</p>` : ''}</div>`;
+  const halo = L.circleMarker([0, 0], {radius: 12, fill: false, weight: 2.5, interactive: false});
+  const tipOpts = off => ({className: 'tip', direction: 'top', offset: [0, off], opacity: 1});
+  const side = v => v < 0 ? 'below' : v > 0 ? 'above' : 'level with';
+  spots.forEach((s, i) => {
+    const mk = L.circleMarker([s.lat, s.lon], {radius: spotR(s), weight: 1.5, fillOpacity: 0.95});
+    mk.bindTooltip(`<b>${esc(s.name)}</b>${esc(height(s.rel, 'the land around it'))}`, tipOpts(-6));
+    mk.bindPopup(() => {
+      const el = document.createElement('div'); el.className = 'pop';
+      el.innerHTML = `<h4>${esc(s.name)}</h4><p class="z">${esc(s.zone)} zone, rated ${s.severe ? 'severe' : 'moderate'} by BBMP</p>
+        <div class="big"><span class="num">${Math.abs(s.rel).toFixed(1)} m</span><span>${side(s.rel)} the land within 500 m</span></div>
+        <p>Its surroundings average ${esc(height(s.valley, 'the land within 1 km'))}. Nearest water seen since 1984: ${s.dist >= 2000 ? 'more than 2 km' : esc(metres(s.dist))} away.</p>
+        <div class="prof"></div>${s.note ? `<p class="q">BBMP note: ${esc(s.note)}</p>` : ''}`;
+      addProfile(el.querySelector('.prof'), s.lat, s.lon);
+      return el;
+    }, {maxWidth: 290});
+    mk.on('mouseover', () => mark(i, true)).on('mouseout', () => mark(i, false));
+    markers.push(mk); spotLayer.addLayer(mk);
+  });
+  const randLayer = L.layerGroup(D.random.map(r => L.circleMarker([r[0], r[1]], {radius: 2.5, stroke: false, fillOpacity: 0.6, interactive: false})));
+  const paint = () => {
+    const spot = css('--spot'), surf = css('--surface'), rand = css('--rand');
+    markers.forEach(m => m.setStyle({fillColor: spot, color: surf}));
+    randLayer.eachLayer(m => m.setStyle({fillColor: rand}));
+    halo.setStyle({color: css('--ink')});
   };
-
-  const randLayer = L.layerGroup((window.RANDOM_SPOTS || []).map(([la, lo]) =>
-    L.circleMarker([la, lo], {radius: 3, weight: 0, fillColor: css('--rand'), fillOpacity: .55, interactive: false})));
-
-  // News events
-  const EV = window.FLOOD_EVENTS || [];
-  const evLayer = L.layerGroup();
-  const evMarkers = EV.map((e, i) => {
-    const mk = L.marker([e.latitude, e.longitude], {icon: L.divIcon({className: 'evicon', html: String(i + 1), iconSize: [26, 26]}), keyboard: false, zIndexOffset: 500})
-      .bindPopup(`<div class="pop"><h4>${esc(e.event)}</h4><p class="z">${esc(e.area)}, ${esc(fmtDate(e.date))}</p><p>${esc(e.what_happened)}.</p><p class="q">Pin placed at: ${esc(e.coord_precision)}. <a href="${esc(e.source)}" target="_blank" rel="noopener">Read the report</a></p></div>`, {maxWidth: 300});
-    mk.bindTooltip(`<b>${esc(e.event)}</b>${esc(fmtDate(e.date))}`, {className: 'tip', direction: 'top', offset: [0, -14], opacity: 1});
-    evLayer.addLayer(mk); return mk;
-  });
-  const LL = window.LOST_LAKES || [];
-  const lakeLayer = L.layerGroup();
-  const lakeSvg = `<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" style="fill:var(--lost);fill-opacity:.22;stroke:var(--lost);stroke-width:2.5;stroke-dasharray:4 3"/><path d="M9 16c2-1.6 4-1.6 6 0s4 1.6 6 0" style="fill:none;stroke:var(--lost);stroke-width:2;stroke-linecap:round"/></svg>`;
-  const lakeMarkers = LL.map(l => {
-    const mk = L.marker([l.latitude, l.longitude], {icon: L.divIcon({className: 'lakeicon', html: lakeSvg, iconSize: [30, 30]}), keyboard: false, zIndexOffset: 400})
-      .bindTooltip(`<b>${esc(l.lake)} lake</b>Now: ${esc(l.now)}`, {className: 'tip', direction: 'top', offset: [0, -14], opacity: 1})
-      .bindPopup(`<div class="pop"><h4>${esc(l.lake)} lake</h4><p class="z">Now: ${esc(l.now)}</p>
-        <p>Nearest BBMP flood spot: ${esc(l.nearest_spot)}, ${esc(l.nearest_spot_km < 1 ? Math.round(l.nearest_spot_km * 1000) + ' m' : l.nearest_spot_km.toFixed(1) + ' km')} away. ${l.spots_within_1km ? esc(l.spots_within_1km) + ' flood spot' + (l.spots_within_1km > 1 ? 's' : '') + ' within 1 km.' : 'None within 1 km.'}</p>
-        <p class="q">Pin placed at: ${esc(l.coord_precision)}. <a href="${esc(l.source)}" target="_blank" rel="noopener">Source</a></p></div>`, {maxWidth: 300});
-    lakeLayer.addLayer(mk); return mk;
-  });
-  function fmtDate(d) {
-    const [y, m, day] = String(d).split('-');
-    const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m - 1];
-    return day ? `${+day} ${mon} ${y}` : `${mon} ${y}`;
+  paint();
+  // highlight one spot on the map and in whichever chart is showing
+  function mark(i, on) {
+    document.querySelectorAll(`.chart .d[data-i="${i}"]`).forEach(c => c.classList.toggle('on', on));
+    if (on && map.hasLayer(spotLayer)) halo.setLatLng(markers[i].getLatLng()).addTo(map); else map.removeLayer(halo);
   }
 
-  // ---------- legend ----------
-  const legends = {
-    water: `<div class="t">Water since 1984</div><div class="k">
-      <span class="sw" style="background:none;border:2px solid var(--ink);opacity:.7"></span><span>City limits (BBMP)</span>
-      <span class="sw" style="background:var(--lake)"></span><span>Still there</span>
-      <span class="sw" style="background:var(--lost)"></span><span>Disappeared</span>
-      <span class="sw" style="background:var(--came)"></span><span>Came and went</span>
-      <span class="ring"></span><span>Lake built over (named)</span></div>`,
-    test: `<div class="t">Compared</div><div class="k">
-      <span class="sw" style="background:none;border:2px solid var(--ink);opacity:.7"></span><span>City limits (BBMP)</span>
-      <span class="dt" style="background:var(--spot)"></span><span>BBMP flood spot</span>
-      <span class="dt" style="background:var(--rand);width:8px;height:8px"></span><span>Random spot</span>
-      <span class="sw" style="background:var(--lake)"></span><span>Water still there</span>
-      <span class="sw" style="background:var(--lost)"></span><span>Water disappeared</span>
-      <span class="ring"></span><span>Lake built over (named)</span></div>`,
-    dip: `<div class="t">Height vs. land within 500 m</div>
-      <div class="ramp"><span style="background:var(--spot-deep)"></span><span style="background:var(--spot)"></span><span style="background:var(--spot-mid)"></span><span style="background:var(--spot-light)"></span></div>
-      <div class="ends"><span>3 m+ below</span><span>above</span></div>
-      <div class="k" style="margin-top:8px"><span class="ring"></span><span>Lake built over (named)</span></div>`
+  const fmtDate = d => { const [y, m, day] = String(d).split('-'), mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m - 1]; return day ? `${+day} ${mon} ${y}` : `${mon} ${y}`; };
+  const lakeSvg = '<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" style="fill:var(--lost);fill-opacity:.22;stroke:var(--lost);stroke-width:2.5;stroke-dasharray:4 3"/><path d="M9 16c2-1.6 4-1.6 6 0s4 1.6 6 0" style="fill:none;stroke:var(--lost);stroke-width:2;stroke-linecap:round"/></svg>';
+  const lakeLayer = L.layerGroup(), LL = D.lakes.lakes;
+  const lakeMarkers = LL.map(l => L.marker([l.latitude, l.longitude], {icon: L.divIcon({className: 'lakeicon', html: lakeSvg, iconSize: [30, 30]}), keyboard: false, zIndexOffset: 400})
+    .bindTooltip(`<b>${esc(l.lake)} lake</b>Now: ${esc(l.now)}`, tipOpts(-14))
+    .bindPopup(`<div class="pop"><h4>${esc(l.lake)} lake</h4><p class="z">Now: ${esc(l.now)}</p>
+      <p>Nearest BBMP flood spot: ${esc(l.nearest_spot)}, ${esc(metres(l.nearest_spot_km * 1000))} away. ${l.spots_within_1km ? esc(l.spots_within_1km) + ' flood spot' + (l.spots_within_1km > 1 ? 's' : '') + ' within 1 km.' : 'None within 1 km.'}</p>
+      <p class="q">Ring placed at the ${esc(l.coord_precision)}. <a href="${esc(l.source)}" target="_blank" rel="noopener">Source</a></p></div>`, {maxWidth: 290})
+    .addTo(lakeLayer));
+  const evLayer = L.layerGroup(), EV = D.events;
+  const evMarkers = EV.map((e, i) => L.marker([e.latitude, e.longitude], {icon: L.divIcon({className: 'evicon', html: String(i + 1), iconSize: [26, 26]}), keyboard: false, zIndexOffset: 500})
+    .bindTooltip(`<b>${esc(e.event)}</b>${esc(fmtDate(e.date))}`, tipOpts(-14))
+    .bindPopup(`<div class="pop"><h4>${esc(e.event)}</h4><p class="z">${esc(e.area)}, ${esc(fmtDate(e.date))}</p><p>${esc(e.what_happened)}.</p>
+      <p class="q">Pin placed at: ${esc(e.coord_precision)}. <a href="${esc(e.source)}" target="_blank" rel="noopener">Read the report</a></p></div>`, {maxWidth: 290})
+    .addTo(evLayer));
+
+  // ---------- charts: one dot per flood spot; the grey shape is the spread of random points ----------
+  const tip = $('tip');
+  function dotChart(svg, o) {
+    const W = svg.clientWidth || 340, nb = Math.round((o.hi - o.lo) / o.step), colW = W / nb;
+    const per = Math.max(1, Math.floor(colW / 8.5)), pitch = 8.6, top = 34, foot = 22;
+    const bin = v => Math.max(0, Math.min(nb - 1, Math.ceil((v - o.lo) / o.step) - 1));
+    const cols = Array.from({length: nb}, () => []), exp = new Array(nb).fill(0);
+    spots.forEach((s, i) => cols[bin(o.value(s))].push(i));
+    o.random.forEach(v => { exp[bin(v)] += spots.length / o.random.length; });
+    const rows = Math.max(...cols.map(c => Math.ceil(c.length / per)), ...exp.map(e => Math.ceil(e / per)));
+    const y0 = top + rows * pitch, H = y0 + foot, X = v => (v - o.lo) / (o.hi - o.lo) * W;
+    let shape = `M0 ${y0}`;
+    exp.forEach((e, b) => { const y = (y0 - e / per * pitch).toFixed(1); shape += `L${(b * colW).toFixed(1)} ${y}L${((b + 1) * colW).toFixed(1)} ${y}`; });
+    let dots = '';
+    cols.forEach((c, b) => c.forEach((i, j) => {
+      const cx = b * colW + (colW - per * pitch) / 2 + (j % per + 0.5) * pitch, cy = y0 - (Math.floor(j / per) + 0.5) * pitch;
+      dots += `<circle class="d" data-i="${i}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.6"/>`;
+    }));
+    const ticks = o.ticks.map(t => `<text x="${X(t).toFixed(1)}" y="${H - 6}" text-anchor="${t === o.lo ? 'start' : t === o.hi ? 'end' : 'middle'}">${esc(o.fmt(t))}</text>`).join('');
+    const [a, b] = o.marks.slice().sort((p, q) => p.v - q.v);   // two typical values: label the lower one on its left
+    const line = (m, left, y) => `<line x1="${X(m.v).toFixed(1)}" x2="${X(m.v).toFixed(1)}" y1="${y}" y2="${y0}" style="stroke:${m.c};stroke-width:1.5;stroke-dasharray:3 3"/>
+      <text class="lab" x="${(X(m.v) + (left ? -5 : 5)).toFixed(1)}" y="${y + 9}" text-anchor="${left ? 'end' : 'start'}">${esc(m.label)}</text>`;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
+    svg.innerHTML = `<path d="${shape}L${W} ${y0}Z" style="fill:var(--rand);opacity:.3"/><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" style="stroke:var(--line)"/>
+      ${line(a, true, 0)}${line(b, false, 14)}<g>${dots}</g>${ticks}`;
+    svg.onpointerover = e => {
+      const i = e.target.dataset?.i; if (i == null) return;
+      mark(+i, true);
+      tip.innerHTML = `<b>${esc(spots[i].name)}</b>${esc(o.tip(spots[i]))}`; tip.hidden = false;
+      const r = e.target.getBoundingClientRect();
+      tip.style.left = Math.max(8, Math.min(innerWidth - 250, r.left + 12)) + 'px'; tip.style.top = (r.top - tip.offsetHeight - 8) + 'px';
+    };
+    svg.onpointerout = e => { const i = e.target.dataset?.i; if (i != null) { mark(+i, false); tip.hidden = true; } };
+    svg.onclick = e => { const i = e.target.dataset?.i; if (i != null) { tip.hidden = true; goTo([spots[i].lat, spots[i].lon], markers[i], 14); } };
+  }
+  const charts = {
+    1: () => dotChart($('chart-dist'), {lo: 0, hi: 2000, step: 100, value: s => Math.min(s.dist, 1999), random: D.random.map(r => Math.min(r[3], 1999)),
+      ticks: [0, 500, 1000, 1500, 2000], fmt: t => t === 0 ? '0' : t === 2000 ? '2 km+' : t >= 1000 ? t / 1000 + ' km' : t + ' m',
+      marks: [{v: R.dist_median.hot, c: 'var(--spot)', label: `Flood spots ${p0(R.dist_median.hot)} m`}, {v: R.dist_median.city, c: 'var(--rand)', label: `Random ${p0(R.dist_median.city)} m`}],
+      tip: s => s.dist >= 2000 ? 'No water within 2 km since 1984' : metres(s.dist) + ' from the nearest water'}),
+    2: () => dotChart($('chart-rel'), {lo: -16, hi: 16, step: 1, value: s => s.rel, random: D.random.map(r => r[2]),
+      ticks: [-16, -8, 0, 8, 16], fmt: t => t === 0 ? 'level' : t === -16 ? '16 m lower' : t === 16 ? '16 m higher' : minus((t > 0 ? '+' : '') + t),
+      marks: [{v: R.rel_median.hot, c: 'var(--spot)', label: `Flood spots ${minus(R.rel_median.hot.toFixed(1))} m`}, {v: R.rel_median.city, c: 'var(--rand)', label: `Random ${minus((R.rel_median.city > 0 ? '+' : '') + R.rel_median.city.toFixed(1))} m`}],
+      tip: s => height(s.rel, 'the land within 500 m')})
   };
+
+  // ---------- map key, which doubles as layer switches on the last step ----------
+  const LAYERS = {
+    spots: {layer: spotLayer, rows: [['<span class="dt" style="background:var(--spot);box-shadow:0 0 0 1.5px var(--surface),0 0 0 2.5px var(--line)"></span>', 'BBMP flood spot (larger: rated severe)']]},
+    random: {layer: randLayer, rows: [['<span class="dt" style="background:var(--rand);width:7px;height:7px"></span>', 'Random point']]},
+    wash: {layer: wash, rows: [['<span class="sw" style="background:var(--spot);opacity:.45"></span>', 'Low ground (below the land within 1 km)']]},
+    water: {layer: water, rows: [['<span class="sw" style="background:var(--lake)"></span>', 'Water, still there'], ['<span class="sw" style="background:var(--lost)"></span>', 'Water, gone since 1984'], ['<span class="sw" style="background:var(--came)"></span>', 'Water, came and went']]},
+    lakes: {layer: lakeLayer, rows: [['<span class="ring"></span>', 'Lake built over (named)']]},
+    events: {layer: evLayer, rows: [['<span class="evn" style="width:16px;height:16px;font-size:10px">1</span>', 'Flood in the news']]}
+  };
+  const STEPS = [
+    {name: 'claim', on: ['water', 'lakes'], next: 'Next: the test'},
+    {name: 'test', on: ['spots', 'random', 'water', 'lakes'], next: 'Next: the finding'},
+    {name: 'finding', on: ['spots', 'wash', 'lakes'], next: 'Explore the map'},
+    {name: 'explore', on: ['spots', 'wash', 'water', 'lakes', 'events']}
+  ];
+  let cur = -1, shown = new Set();
+  const explore = () => cur === 3;
+  function legend() {
+    const keys = explore() ? ['spots', 'wash', 'water', 'lakes', 'events'] : STEPS[cur].on;
+    const row = r => `<div class="row">${r[0]}<span>${r[1]}</span></div>`;
+    $('legend-body').innerHTML = keys.map(k => {
+      const rows = `<div class="rows">${LAYERS[k].rows.map(row).join('')}</div>`;
+      return explore() ? `<label class="lg"><input type="checkbox" data-k="${k}" ${shown.has(k) ? 'checked' : ''}>${rows}</label>` : `<div class="lg">${rows}</div>`;
+    }).join('') + `<div class="lg"><div class="rows">${row(['<span class="ln"></span>', 'City limits (BBMP)'])}</div></div>`;
+  }
+  $('legend').addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; e.target.checked ? shown.add(k) : shown.delete(k); layers(); });
+  function layers() {
+    for (const [k, v] of Object.entries(LAYERS)) shown.has(k) ? (map.hasLayer(v.layer) || v.layer.addTo(map)) : map.removeLayer(v.layer);
+    water.setOpacity(shown.has('wash') ? 0.85 : 1);
+  }
+  const foldKey = () => { $('legend').open = !narrow(); };
+  foldKey();
 
   // ---------- steps ----------
-  const bounds = CITY.length ? L.latLngBounds(CITY) : L.latLngBounds(feats.map(s => [s.lat, s.lon]));
-  const pad = () => narrow() ? {paddingTopLeft: [20, 70], paddingBottomRight: [20, innerHeight * .52 + 10]} : {paddingTopLeft: [440, 30], paddingBottomRight: [30, 30]};
-  const go = (fn) => calm ? fn(false) : fn(true);
-  const show = (layer, on) => on ? (map.hasLayer(layer) || layer.addTo(map)) : map.removeLayer(layer);
-  const styleSpots = mode => {
-    for (const s of feats) {
-      const mk = markers.get(s.id);
-      if (mode === 'dip') mk.setStyle({fillColor: dipColour(s.m?.rel_elev_m), radius: 6.5});
-      else mk.setStyle({fillColor: css('--spot'), radius: 5.5});
-    }
-  };
-  const steps = [
-    () => { show(water, true); water.setOpacity(1); show(spotLayer, false); show(randLayer, false); show(evLayer, false); show(lakeLayer, true);
-      $('legend').innerHTML = legends.water; go(a => map.fitBounds(bounds.pad(.08), {...pad(), animate: a})); },
-    () => { show(water, true); water.setOpacity(.75); show(randLayer, true); show(spotLayer, true); styleSpots('plain'); show(evLayer, false); show(lakeLayer, true);
-      $('legend').innerHTML = legends.test; go(a => map.fitBounds(bounds, {...pad(), animate: a})); },
-    () => { show(water, true); water.setOpacity(.35); show(randLayer, false); show(spotLayer, true); styleSpots('dip'); show(evLayer, false); show(lakeLayer, true);
-      $('legend').innerHTML = legends.dip; go(a => map.fitBounds(bounds, {...pad(), animate: a})); },
-    () => { show(water, true); water.setOpacity(.6); show(randLayer, false); show(spotLayer, true); styleSpots('dip'); show(evLayer, true); show(lakeLayer, true);
-      $('legend').innerHTML = legends.dip.replace(/<div class="k" style="margin-top:8px">.*?<\/div>/s, '') + '<div style="height:8px"></div>' + legends.water.replace('Water since 1984', 'Water'); }
-  ];
-  let cur = -1;
+  const pad = () => narrow() ? {paddingTopLeft: [16, 60], paddingBottomRight: [16, innerHeight * 0.54 + 8]} : {paddingTopLeft: [452, 24], paddingBottomRight: [24, 24]};
+  const fitCity = animate => map.fitBounds(cityB, {...pad(), animate: animate && !calm});
   const tabs = [...document.querySelectorAll('[role=tab]')];
+  let dropped = false;
   function setStep(i, focus) {
-    if (i === cur) return;
-    cur = i;
+    if (i === cur || i < 0 || i > 3) return;
+    const first = cur < 0; cur = i;
     tabs.forEach((t, j) => { t.setAttribute('aria-selected', j === i); t.tabIndex = j === i ? 0 : -1; });
     document.querySelectorAll('.page').forEach((p, j) => p.classList.toggle('on', j === i));
     $('pages').scrollTop = 0;
-    document.querySelectorAll('.fill').forEach(f => f.style.width = '0');
-    requestAnimationFrame(() => requestAnimationFrame(() =>
-      document.querySelectorAll('.page.on .fill').forEach(f => f.style.width = f.dataset.w + '%')));
     $('prev').disabled = i === 0;
-    $('next').style.display = i === steps.length - 1 ? 'none' : '';
-    $('next').textContent = i === 2 ? 'Explore the map' : 'Next';
-    steps[i]();
-    map.closePopup();
+    $('next').hidden = i === 3; if (i < 3) $('next').textContent = STEPS[i].next;
+    shown = new Set(STEPS[i].on); layers(); legend(); map.closePopup(); map.removeLayer(halo); tip.hidden = true;
+    if (i < 3) fitCity(!first);
+    if (charts[i]) charts[i]();
+    if (i === 1 && !dropped && !calm) {   // the one flourish: the flood spots land on the map
+      dropped = true; const t0 = performance.now();
+      const grow = t => { const k = Math.min(1, Math.max(0, (t - t0) / 600)), e = 1 - (1 - k) ** 3; markers.forEach((m, j) => m.setRadius(spotR(spots[j]) * e)); if (k < 1) requestAnimationFrame(grow); };
+      requestAnimationFrame(grow);
+    }
+    try { history.replaceState(null, '', '#' + STEPS[i].name); } catch (e) {}
     if (focus) tabs[i].focus();
   }
   tabs.forEach((t, j) => {
     t.addEventListener('click', () => setStep(j));
-    t.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') setStep(Math.min(cur + 1, 3), true);
-      if (e.key === 'ArrowLeft') setStep(Math.max(cur - 1, 0), true);
-    });
+    t.addEventListener('keydown', e => { if (e.key === 'ArrowRight') setStep(cur + 1, true); if (e.key === 'ArrowLeft') setStep(cur - 1, true); });
   });
-  $('next').addEventListener('click', () => setStep(Math.min(cur + 1, 3)));
-  $('prev').addEventListener('click', () => setStep(Math.max(cur - 1, 0)));
+  $('next').addEventListener('click', () => setStep(cur + 1));
+  $('prev').addEventListener('click', () => setStep(cur - 1));
+  addEventListener('hashchange', () => { const i = STEPS.findIndex(s => '#' + s.name === location.hash); if (i >= 0) setStep(i); });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { charts[cur]?.(); foldKey(); }, 150); });
 
-  // ---------- explore: search + events ----------
-  const flyTo = (ll, mk) => {
+  // ---------- explore: go to a place, read the ground, search ----------
+  function goTo(ll, mk, zoom = 15) {
     if (narrow()) $('sheet').classList.add('min');
-    const z = 15, opts = narrow() ? {} : {};
-    calm ? map.setView(ll, z) : map.flyTo(ll, z, {duration: .8});
-    map.once('moveend', () => mk.openPopup());
-  };
-  const lakeList = $('lakes');
-  LL.forEach((l, i) => {
-    const li = document.createElement('li'), b = document.createElement('button');
-    b.type = 'button';
-    b.innerHTML = `<span class="ring" style="flex:none"></span><span><strong>${esc(l.lake)} lake</strong><small>Now ${esc(l.now)}</small></span>`;
-    b.addEventListener('click', () => flyTo([l.latitude, l.longitude], lakeMarkers[i]));
-    li.appendChild(b); lakeList.appendChild(li);
-  });
-  const evList = $('events');
-  EV.forEach((e, i) => {
-    const li = document.createElement('li'), b = document.createElement('button');
-    b.type = 'button';
-    b.innerHTML = `<span class="evn">${i + 1}</span><span><strong>${esc(e.event)}</strong><small>${esc(fmtDate(e.date))}, ${esc(e.area)}</small></span>`;
-    b.addEventListener('click', () => { if (cur !== 3) setStep(3); flyTo([e.latitude, e.longitude], evMarkers[i]); });
-    li.appendChild(b); evList.appendChild(li);
-  });
-  const norm = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ');
-  const results = $('results');
-  const render = q => {
-    results.innerHTML = '';
-    if (!q) return;
-    const n = norm(q);
-    const hits = feats.filter(s => norm(s.name + ' ' + s.zone).includes(n)).slice(0, 8);
-    LL.forEach((l, i) => {
-      if (!norm(l.lake + ' lake ' + l.now).includes(n)) return;
-      const li = document.createElement('li'), b = document.createElement('button');
-      b.type = 'button';
-      b.innerHTML = `<span class="ring" style="flex:none"></span><span><strong>${esc(l.lake)} lake</strong><small>Lost lake, now ${esc(l.now)}</small></span>`;
-      b.addEventListener('click', () => flyTo([l.latitude, l.longitude], lakeMarkers[i]));
-      li.appendChild(b); results.appendChild(li);
-    });
-    if (!hits.length && results.children.length) return;
-    if (!hits.length) { results.innerHTML = `<li class="empty">No flood spot matches "${esc(q)}". Try an area name like Koramangala or Hebbal.</li>`; return; }
-    for (const s of hits) {
-      const li = document.createElement('li'), b = document.createElement('button');
-      b.type = 'button';
-      const r = s.m?.rel_elev_m;
-      b.innerHTML = `<span class="pip" style="background:${dipColour(r)}"></span><span><strong>${esc(s.name)}</strong><small>${esc(s.zone)}${r != null ? `, ${esc(Math.abs(r).toFixed(1))} m ${r < 0 ? 'below' : 'above'} surroundings` : ''}</small></span>`;
-      b.addEventListener('click', () => flyTo([s.lat, s.lon], markers.get(s.id)));
-      li.appendChild(b); results.appendChild(li);
+    const z = Math.max(map.getZoom(), zoom), shift = narrow() ? [0, -70] : [218, 0];
+    const centre = map.unproject(map.project(ll, z).subtract(shift), z);
+    const open = () => mk?.openPopup();
+    if (map.getZoom() === z && map.getCenter().distanceTo(centre) < 5) return open();
+    map.once('moveend', open);
+    calm ? map.setView(centre, z) : map.flyTo(centre, z, {duration: 0.8});
+  }
+  const pinSvg = '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="12" style="fill:none;stroke:var(--ink);stroke-width:2.5"/><circle cx="17" cy="17" r="3.5" style="fill:var(--ink)"/><path d="M17 1v8M17 25v8M1 17h8M25 17h8" style="stroke:var(--ink);stroke-width:2.5;stroke-linecap:round"/></svg>';
+  const pin = L.marker([0, 0], {icon: L.divIcon({className: 'pinicon', html: pinSvg, iconSize: [34, 34]}), interactive: false, zIndexOffset: 900});
+  const cityLonLat = D.city.map(p => [p[1], p[0]]);
+  const say = t => { $('reading').innerHTML = `<div class="reading"><p class="note" style="margin:0">${t}</p></div>`; };
+  async function readPlace(lat, lon) {
+    const box = $('reading');
+    pin.setLatLng([lat, lon]).addTo(map);
+    if (narrow()) $('sheet').classList.remove('min');
+    $('pages').scrollTop = 0;
+    say('Reading the ground...');
+    try {
+      const t = await M.measureTerrain(lat, lon, ground());
+      const lower = D.random.filter(r => r[2] > t.rel_500).length / D.random.length * 100;
+      const near = spots.map((s, i) => [km(lat, lon, s.lat, s.lon), i]).sort((a, b) => a[0] - b[0])[0], ns = spots[near[1]];
+      const verdict = t.rel_500 <= -3 ? 'A clear dip.' : t.rel_500 <= -1 ? 'A dip.' : t.rel_500 < 1 ? 'About level.' : 'Higher ground.';
+      box.innerHTML = `<div class="reading">
+        <div class="big"><span class="num">${Math.abs(t.rel_500).toFixed(1)} m</span><span>${side(t.rel_500)} the land within 500 m</span></div>
+        <p><strong>${verdict}</strong> Lower than ${p0(lower)}% of random points in the city. ${p0(t.elev_m)} m above sea level.</p>
+        <div class="meter"><i style="left:${Math.max(1, Math.min(99, 100 - lower)).toFixed(0)}%"></i></div><div class="ends"><span>Lowest ground in the city</span><span>Highest</span></div>
+        <div class="prof"></div>
+        <p style="margin-top:8px">Nearest flood spot on BBMP's list: <a href="#explore" id="near">${esc(ns.name)}</a>, ${esc(metres(near[0] * 1000))} away.</p>
+        ${M.inPolygon(cityLonLat, lon, lat) ? '' : '<p>This point is outside BBMP limits.</p>'}
+        <p class="note" style="margin:0">A reading of the ground from 30 m satellite elevation data. Not a flood forecast.</p></div>`;
+      addProfile(box.querySelector('.prof'), lat, lon);
+      $('near').addEventListener('click', e => { e.preventDefault(); goTo([ns.lat, ns.lon], markers[near[1]]); });
+    } catch (e) {
+      say('Could not read the terrain here. Check your connection and click again.');
     }
+  }
+  map.on('click', e => { if (explore()) readPlace(e.latlng.lat, e.latlng.lng); });
+  $('locate').addEventListener('click', () => {
+    if (!navigator.geolocation) return say('This browser cannot share a location. Click the map instead.');
+    say('Finding you...');
+    navigator.geolocation.getCurrentPosition(p => {
+      const ll = [p.coords.latitude, p.coords.longitude];
+      if (!cityB.pad(0.3).contains(ll)) return say('You seem to be outside Bengaluru. Click the map instead.');
+      goTo(ll, null, 14); readPlace(ll[0], ll[1]);
+    }, () => say('No location shared. Click the map instead.'), {timeout: 10000});
+  });
+
+  const item = (lead, title, sub, go) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.innerHTML = `${lead}<span><strong>${esc(title)}</strong><small>${esc(sub)}</small></span>`;
+    b.addEventListener('click', go); li.appendChild(b); return li;
   };
-  $('q').addEventListener('input', e => render(e.target.value.trim()));
-  $('q').addEventListener('keydown', e => { if (e.key === 'Enter') results.querySelector('button')?.click(); });
-
-  // ---------- satellite + phone sheet ----------
-  $('satBtn').addEventListener('click', e => {
-    const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
-    e.currentTarget.setAttribute('aria-pressed', on);
-    map.removeLayer(base); base = on ? bases.sat : (isDark() ? bases.dark : bases.light);
-    base.addTo(map); base.bringToBack();
+  const spotItem = i => item('<span class="pip"></span>', spots[i].name, `${spots[i].zone}, ${height(spots[i].rel, 'its surroundings')}`, () => goTo([spots[i].lat, spots[i].lon], markers[i]));
+  const lakeItem = i => item('<span class="ring"></span>', LL[i].lake + ' lake', 'Lost lake, now ' + LL[i].now, () => { if (!shown.has('lakes')) { shown.add('lakes'); layers(); legend(); } goTo([LL[i].latitude, LL[i].longitude], lakeMarkers[i]); });
+  const evItem = i => item(`<span class="evn">${i + 1}</span>`, EV[i].event, `${fmtDate(EV[i].date)}, ${EV[i].area}`, () => { if (!shown.has('events')) { shown.add('events'); layers(); legend(); } goTo([EV[i].latitude, EV[i].longitude], evMarkers[i]); });
+  spots.map((s, i) => i).sort((a, b) => spots[a].rel - spots[b].rel).slice(0, 8).forEach(i => $('deepest').appendChild(spotItem(i)));
+  LL.forEach((l, i) => $('lakes').appendChild(lakeItem(i)));
+  EV.forEach((e, i) => $('events').appendChild(evItem(i)));
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ');
+  $('q').addEventListener('input', e => {
+    const q = e.target.value.trim(), n = norm(q), out = $('results'); out.innerHTML = '';
+    if (!q) return;
+    LL.forEach((l, i) => { if (norm(l.lake + ' lake ' + l.now).includes(n)) out.appendChild(lakeItem(i)); });
+    EV.forEach((v, i) => { if (norm(v.event + ' ' + v.area).includes(n)) out.appendChild(evItem(i)); });
+    spots.map((s, i) => i).filter(i => norm(spots[i].name + ' ' + spots[i].zone).includes(n)).slice(0, 8).forEach(i => out.appendChild(spotItem(i)));
+    if (!out.children.length) out.innerHTML = `<li class="empty">Nothing on the map matches "${esc(q)}". Try an area such as Koramangala or Hebbal.</li>`;
   });
+  $('q').addEventListener('keydown', e => { if (e.key === 'Enter') $('results').querySelector('button')?.click(); });
+
+  // ---------- satellite view, phone sheet, theme ----------
+  $('satBtn').addEventListener('click', e => { sat = !sat; e.currentTarget.setAttribute('aria-pressed', sat); setBase(); });
   $('handle').addEventListener('click', () => $('sheet').classList.toggle('min'));
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    setWaterColours(); water.redraw();
-    if ($('satBtn').getAttribute('aria-pressed') !== 'true') { map.removeLayer(base); base = isDark() ? bases.dark : bases.light; base.addTo(map); base.bringToBack(); }
-    styleSpots(cur >= 2 ? 'dip' : 'plain'); drawCity();
-  });
+  const retheme = () => { setWaterCol(); water.redraw(); wash.redraw(); setBase(); paint(); drawCity(); };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
+  new MutationObserver(retheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 
-  map.fitBounds(bounds.pad(.08), {...pad(), animate: false});
-  setStep(0);
+  fitCity(false);
+  const start = STEPS.findIndex(s => '#' + s.name === location.hash);
+  setStep(start >= 0 ? start : 0);
 }
 </script>
 </body>

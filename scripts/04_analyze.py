@@ -1,154 +1,242 @@
 """
-Step 3: are BBMP's flood spots more likely to sit on old water than a random spot?
+Step 4: compare BBMP's flood spots with ordinary places, then try to break the result.
 
-Reads   outputs/point_metrics.csv  (from step 2)
-Writes  outputs/results.md         (the numbers, in plain language)
-        outputs/charts/*.png       (two charts for the README)
-        docs/data/results.js, docs/data/random.js     (headline numbers for the map)
+Reads   outputs/point_metrics.csv (step 3), data/bbmp_vulnerable_points_2020_clean.csv
+Writes  outputs/results.md      the comparison and the stress tests, in plain language
+        outputs/results.json    the same numbers, for the map and the README
+        outputs/charts/*.png    two charts
 
-The comparison is flood spots vs 1,000 random spots across the same part of the
-city. Spots sitting on water that still exists today are dropped from both groups,
-so a random point landing inside a living lake cannot flatter the baseline.
+Main comparison: flood spots vs 1,000 random points inside the city limits.
+Points sitting on water that still exists are dropped from every group, so a random
+point landing in a living lake cannot flatter the baseline.
 
-Usage:  python scripts/03_analyze.py
+Stress tests (does "flood spots sit in dips" survive?)
+  1. neighbourhood controls   each spot vs 4 random points 300 to 1,500 m away
+  2. smoothed terrain         average height within 150 m vs within 1,000 m
+  3. other radii              250 m and 1,000 m instead of 500 m
+  4. other cut-offs           0.5 m and 2 m instead of 1 m
+  5. de-clustered spots       only spots at least 250 m apart
+  6. bootstrap                a 95% interval for the gap
+
+Usage:  python scripts/04_analyze.py
 """
 from pathlib import Path
 import json
+import math
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
 METRICS = ROOT / "outputs" / "point_metrics.csv"
-RESULTS = ROOT / "outputs" / "results.md"
+CLEAN = ROOT / "data" / "bbmp_vulnerable_points_2020_clean.csv"
+RESULTS_MD = ROOT / "outputs" / "results.md"
+RESULTS_JSON = ROOT / "outputs" / "results.json"
 CHARTS = ROOT / "outputs" / "charts"
-RESULTS_JSON = ROOT / "docs" / "data" / "results.js"
 
-HOT, RAND = "#c2410c", "#64748b"
+DIP_M = -1.0
+SPOT, RAND, INK, MUTED = "#6b2f8c", "#7a8990", "#13232b", "#566870"
 
 
-def share(s):
-    return 100 * s.mean()
+def P(x):
+    """Whole number, halves rounded up (the map's JavaScript rounds the same way)."""
+    return str(math.floor(x + 0.5))
+
+
+def pct(mask):
+    return 100 * float(np.mean(mask))
+
+
+def fisher(a, b):
+    """p-value for 'share of True differs' between two yes/no arrays."""
+    return stats.fisher_exact([[int(a.sum()), int((~a).sum())], [int(b.sum()), int((~b).sum())]])[1]
+
+
+def p_txt(p):
+    return "p < 0.001" if p < 0.001 else f"p = {p:.2f}" if p >= 0.01 else f"p = {p:.3f}"
+
+
+def km(a, b, c, d):
+    p1, p2 = math.radians(a), math.radians(c)
+    h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(d - b) / 2) ** 2
+    return 2 * 6371 * math.asin(math.sqrt(h))
+
+
+def dot_histogram(ax, hot, rand, lo, hi, step, title, xlabel, fmt, marks):
+    """Every flood spot is one dot; the grey shape is where the dots would stack
+    if flood spots were spread like random points."""
+    edges = np.arange(lo, hi + step, step)
+    nb = len(edges) - 1
+    which = lambda v: np.clip(np.ceil((np.asarray(v) - lo) / step).astype(int) - 1, 0, nb - 1)
+    hb, rb = np.bincount(which(hot), minlength=nb), np.bincount(which(rand), minlength=nb)
+    expect = rb / rb.sum() * len(hot)
+    ax.fill_between(edges, np.r_[expect, expect[-1]], step="post", color=RAND, alpha=0.28, lw=0)
+    ax.step(edges, np.r_[expect, expect[-1]], where="post", color=RAND, lw=1.2)
+    xs, ys = [], []
+    for b, n in enumerate(hb):
+        xs += [edges[b] + step / 2] * n
+        ys += list(np.arange(n) + 0.5)
+    top = max(hb.max(), expect.max())
+    ax.scatter(xs, ys, s=max(6, 1900 / top / max(nb / 30, 1)), color=SPOT, edgecolor="white", lw=0.5, zorder=3)
+    for x, label, colour, level in marks:
+        ax.axvline(x, color=colour, lw=1.3, ls=(0, (4, 3)), zorder=2)
+        ax.text(x, top * level, f" {label} ", color=INK, fontsize=9, ha="left", va="center",
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
+    ax.set_ylim(0, top * 1.12)
+    ax.set_xlim(lo, hi)
+    ax.set_yticks([])
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(fmt))
+    ax.tick_params(axis="x", colors=MUTED, length=0, labelsize=9)
+    ax.set_xlabel(xlabel, color=MUTED, fontsize=9.5)
+    for s in ("top", "right", "left"):
+        ax.spines[s].set_visible(False)
+    ax.spines["bottom"].set_color("#c9d3d7")
+    ax.set_title(title, loc="left", fontsize=13, fontweight="bold", color=INK, pad=12)
+    ax.scatter([], [], s=28, color=SPOT, label="BBMP flood spots (one dot each)")
+    ax.fill_between([], [], color=RAND, alpha=0.4, label="Where the dots would stack if flood spots were like random points")
+    ax.legend(frameon=False, fontsize=8.5, loc="upper right", labelcolor=INK, handletextpad=0.5)
 
 
 def main():
     df = pd.read_csv(METRICS)
+    clean = pd.read_csv(CLEAN).set_index("point_id")
     dropped = df[df["on_current_water"] == 1].groupby("group").size().to_dict()
-    df = df[df["on_current_water"] != 1].copy()
-    h, r = df[df["group"] == "hotspot"], df[df["group"] == "random"]
+    df = df[df["on_current_water"] != 1]
+    h, c, m = (df[df["group"] == g].copy() for g in ("hotspot", "city", "matched"))
+    R = {"n_hotspots": len(h), "n_city": len(c), "n_matched": len(m),
+         "dropped_on_water": {g: int(dropped.get(g, 0)) for g in ("hotspot", "city", "matched")}}
 
-    def compare_binary(col):
-        hs, rs = share(h[col]), share(r[col])
-        table = [[int(h[col].sum()), int(len(h) - h[col].sum())],
-                 [int(r[col].sum()), int(len(r) - r[col].sum())]]
-        _, p = stats.fisher_exact(table)
-        lift = hs / rs if rs else float("nan")
-        return hs, rs, lift, p
+    # ---------- main comparison ----------
+    rows = []
 
-    df["water_within_500m"] = (df["dist_to_water_m"] <= 500).astype(int)
-    h, r = df[df["group"] == "hotspot"], df[df["group"] == "random"]
-    ever_h, ever_r, ever_lift, ever_p = compare_binary("ever_water")
-    w5_h, w5_r, w5_lift, w5_p = compare_binary("water_within_500m")
-    df["dip_1m"] = (df["rel_elev_m"] <= -1).astype(int)
-    h, r = df[df["group"] == "hotspot"], df[df["group"] == "random"]
-    dip_h, dip_r, dip_lift, dip_p = compare_binary("dip_1m")
-    lost_h, lost_r, lost_lift, lost_p = compare_binary("lost_water")
-    d_h, d_r = h["dist_to_water_m"].median(), r["dist_to_water_m"].median()
-    _, d_p = stats.mannwhitneyu(h["dist_to_water_m"].dropna(), r["dist_to_water_m"].dropna())
-    e_h, e_r = h["rel_elev_m"].median() + 0.0, r["rel_elev_m"].median() + 0.0
-    e_h, e_r = round(e_h, 1) + 0.0, round(e_r, 1) + 0.0
-    _, e_p = stats.mannwhitneyu(h["rel_elev_m"].dropna(), r["rel_elev_m"].dropna())
+    def yes_no(key, label, hm, cm):
+        a, b = pct(hm), pct(cm)
+        p = fisher(np.asarray(hm), np.asarray(cm))
+        R[key] = {"hot": round(a, 3), "city": round(b, 3), "p": float(p)}
+        rows.append(f"| {label} | {P(a)}% | {P(b)}% | {p_txt(p)} |")
 
-    def p_txt(p):
-        return "p < 0.001" if p < 0.001 else f"p = {p:.3f}"
+    yes_no("water_500", "Water seen within 500 m at any time since 1984", h["dist_to_water_m"] <= 500, c["dist_to_water_m"] <= 500)
+    yes_no("water_150", "Water seen within 150 m at any time since 1984", h["ever_water"] == 1, c["ever_water"] == 1)
+    yes_no("lost_150", "Water within 150 m that has since disappeared", h["lost_water"] == 1, c["lost_water"] == 1)
+    p = stats.mannwhitneyu(h["dist_to_water_m"], c["dist_to_water_m"])[1]
+    R["dist_median"] = {"hot": float(h["dist_to_water_m"].median()), "city": float(c["dist_to_water_m"].median()), "p": float(p)}
+    rows.append(f"| Median distance to the nearest water seen since 1984 | {P(R['dist_median']['hot'])} m | {P(R['dist_median']['city'])} m | {p_txt(p)} |")
+    yes_no("dip", "Sits at least 1 m below the land within 500 m", h["rel_500"] <= DIP_M, c["rel_500"] <= DIP_M)
+    p = stats.mannwhitneyu(h["rel_500"], c["rel_500"])[1]
+    R["rel_median"] = {"hot": float(h["rel_500"].median()), "city": float(c["rel_500"].median()), "p": float(p)}
+    rows.append(f"| Median height vs. the land within 500 m | {R['rel_median']['hot']:+.1f} m | {R['rel_median']['city']:+.1f} m | {p_txt(p)} |")
 
-    lines = [
-        "# Results",
-        "",
-        f"Flood spots analysed: **{len(h)}**  |  Random baseline spots: **{len(r)}**",
-        f"(dropped because they sit on water that still exists: flood spots {dropped.get('hotspot', 0)}, random {dropped.get('random', 0)})",
-        "",
-        "| Question | BBMP flood spots | Random spots | Difference |",
-        "|---|---|---|---|",
-        f"| Water seen within 150 m at any time since 1984 | {ever_h:.0f}% | {ever_r:.0f}% | {ever_lift:.1f}x ({p_txt(ever_p)}) |",
-        f"| Water seen within 500 m at any time since 1984 | {w5_h:.0f}% | {w5_r:.0f}% | {w5_lift:.1f}x ({p_txt(w5_p)}) |",
-        f"| Water within 150 m that has since disappeared | {lost_h:.0f}% | {lost_r:.0f}% | {lost_lift:.1f}x ({p_txt(lost_p)}) |",
-        f"| Median distance to the nearest old or current water | {d_h:.0f} m | {d_r:.0f} m | {p_txt(d_p)} |",
-        f"| Sits at least 1 m below its surroundings (500 m) | {dip_h:.0f}% | {dip_r:.0f}% | {dip_lift:.1f}x ({p_txt(dip_p)}) |",
-        f"| Median height vs. surroundings within 500 m | {e_h:+.1f} m | {e_r:+.1f} m | {p_txt(e_p)} |",
-        "",
-        "Tests: Fisher's exact test for the yes/no rows, Mann-Whitney U for distance and height.",
-        "",
-        "## How to read this",
-        "",
-        "- A lift above 1x would mean flood spots sit on or next to old water more often than chance;",
-    "  around 1x or below means they do not.",
-        "- A negative height means the spot is a dip compared with its neighbourhood, so water runs to it.",
-        "- Landsat only starts in 1984, and a 30 m pixel cannot see a narrow drain. Lakes built over",
-        "  before 1984, and most rajakaluves, are invisible to this test.",
+    # ---------- stress tests ----------
+    tests = []
+    # 1. neighbourhood controls: is each spot lower than the typical point around it?
+    m["spot"] = m["id"].str.slice(5, 8).astype(int)
+    order = {pid: i for i, pid in enumerate(clean[clean["qa_flag"] == "ok"].index)}
+    h["spot"] = h["id"].map(order)
+    ctrl_med = m.groupby("spot")["rel_500"].median()
+    paired = h.set_index("spot")["rel_500"].to_frame("spot_rel").join(ctrl_med.rename("ctrl_rel"), how="inner")
+    lower = int((paired["spot_rel"] < paired["ctrl_rel"]).sum())
+    higher = int((paired["spot_rel"] > paired["ctrl_rel"]).sum())
+    p = stats.binomtest(lower, lower + higher, 0.5).pvalue
+    R["matched"] = {"lower_pct": round(100 * lower / (lower + higher), 3), "n": lower + higher, "p": float(p),
+                    "dip_ctrl": round(pct(m["rel_500"] <= DIP_M), 3)}
+    tests.append(f"| Neighbourhood controls | {P(R['matched']['lower_pct'])}% of flood spots sit lower than the typical point 300 to 1,500 m away (50% expected by chance; {p_txt(p)}). {P(R['matched']['dip_ctrl'])}% of those nearby points are 1 m dips, against {P(R['dip']['hot'])}% of flood spots. |")
+    # 2. smoothed terrain
+    a, b = pct(h["smooth_150_1000"] <= DIP_M), pct(c["smooth_150_1000"] <= DIP_M)
+    p = fisher(np.asarray(h["smooth_150_1000"] <= DIP_M), np.asarray(c["smooth_150_1000"] <= DIP_M))
+    R["smooth"] = {"hot": round(a, 3), "city": round(b, 3), "p": float(p),
+                   "median_hot": float(h["smooth_150_1000"].median()), "median_city": float(c["smooth_150_1000"].median())}
+    tests.append(f"| Smoothed terrain (150 m average vs 1,000 m average) | {P(a)}% of flood spots vs {P(b)}% of random points sit 1 m or more below ({p_txt(p)}); medians {R['smooth']['median_hot']:+.1f} m vs {R['smooth']['median_city']:+.1f} m. |")
+    # 3. other radii
+    R["radii"] = {}
+    parts = []
+    for r in (250, 1000):
+        a, b = pct(h[f"rel_{r}"] <= DIP_M), pct(c[f"rel_{r}"] <= DIP_M)
+        p = fisher(np.asarray(h[f"rel_{r}"] <= DIP_M), np.asarray(c[f"rel_{r}"] <= DIP_M))
+        R["radii"][str(r)] = {"hot": round(a, 3), "city": round(b, 3), "p": float(p)}
+        parts.append(f"{r:,} m: {P(a)}% vs {P(b)}% ({p_txt(p)})")
+    tests.append(f"| Other radii for \"surroundings\" | {'; '.join(parts)}. |")
+    # 4. other cut-offs
+    R["cutoffs"] = {}
+    parts = []
+    for cut in (-0.5, -2.0):
+        a, b = pct(h["rel_500"] <= cut), pct(c["rel_500"] <= cut)
+        p = fisher(np.asarray(h["rel_500"] <= cut), np.asarray(c["rel_500"] <= cut))
+        R["cutoffs"][str(cut)] = {"hot": round(a, 3), "city": round(b, 3), "p": float(p)}
+        parts.append(f"{abs(cut):g} m or more below: {P(a)}% vs {P(b)}% ({p_txt(p)})")
+    tests.append(f"| Other cut-offs for a \"dip\" | {'; '.join(parts)}. |")
+    # 5. de-clustered spots: BBMP lists some drains several times
+    kept = []
+    for r in h.itertuples():
+        if all(km(r.latitude, r.longitude, k.latitude, k.longitude) >= 0.25 for k in kept):
+            kept.append(r)
+    kd = pd.DataFrame(kept)
+    a = pct(kd["rel_500"] <= DIP_M)
+    p = fisher(np.asarray(kd["rel_500"] <= DIP_M), np.asarray(c["rel_500"] <= DIP_M))
+    R["declustered"] = {"n": len(kd), "hot": round(a, 3), "p": float(p)}
+    tests.append(f"| Only spots at least 250 m apart ({len(kd)} of {len(h)}) | {P(a)}% vs {P(R['dip']['city'])}% ({p_txt(p)}). |")
+    # 6. bootstrap interval for the gap in dip share
+    rng = np.random.default_rng(42)
+    hv, cv = (h["rel_500"] <= DIP_M).to_numpy(), (c["rel_500"] <= DIP_M).to_numpy()
+    gaps = [100 * (rng.choice(hv, len(hv)).mean() - rng.choice(cv, len(cv)).mean()) for _ in range(10000)]
+    lo_, hi_ = np.percentile(gaps, [2.5, 97.5])
+    R["bootstrap_gap"] = {"gap": round(R["dip"]["hot"] - R["dip"]["city"], 3), "lo": round(float(lo_), 3), "hi": round(float(hi_), 3)}
+    tests.append(f"| Bootstrap (10,000 resamples) | The gap is {P(R['bootstrap_gap']['gap'])} percentage points, 95% interval {P(lo_)} to {P(hi_)}. |")
+
+    # BBMP's own rating: do "severe" spots sit lower than "moderate" ones?
+    sev = h["id"].map(clean["severity"])
+    R["severity"] = {s: {"n": int((sev == s).sum()), "dip": round(pct(h.loc[sev == s, "rel_500"] <= DIP_M), 3),
+                         "median": float(h.loc[sev == s, "rel_500"].median())} for s in ("severe", "moderate")}
+
+    RESULTS_JSON.write_text(json.dumps(R, indent=2) + "\n")
+    md = [
+        "# Results", "",
+        f"Flood spots: **{len(h)}**  |  Random points inside the city limits: **{len(c)}**  |  Neighbourhood controls: **{len(m)}**",
+        f"(dropped because they sit on water that still exists: flood spots {R['dropped_on_water']['hotspot']}, random {R['dropped_on_water']['city']}, controls {R['dropped_on_water']['matched']})",
+        "", "## Flood spots vs. random points in the city", "",
+        "| Question | BBMP flood spots | Random points | Difference |", "|---|---|---|---|", *rows, "",
+        "Tests: Fisher's exact test for the yes/no rows, Mann-Whitney U for the medians.", "",
+        "## Stress tests: does \"flood spots sit in dips\" survive?", "",
+        "| Test | Result |", "|---|---|", *tests, "",
+        f"BBMP's own rating: {P(R['severity']['severe']['dip'])}% of the {R['severity']['severe']['n']} \"severe\" spots are 1 m dips "
+        f"(median {R['severity']['severe']['median']:+.1f} m) against {P(R['severity']['moderate']['dip'])}% of the "
+        f"{R['severity']['moderate']['n']} \"moderate\" ones (median {R['severity']['moderate']['median']:+.1f} m).", "",
+        "## How to read this", "",
+        "- A negative height means the spot is lower than its surroundings, so water runs to it.",
+        "- Landsat starts in 1984 and a 30 m pixel cannot see a narrow drain. Lakes built over",
+        "  before 1984, and most rajakaluves, are invisible to the water test.",
+        "- The elevation data is a 30 m surface model from 2000. It partly includes buildings, so a road",
+        "  can read lower than the roofs beside it. The smoothed-terrain test is there to check for that.",
     ]
-    RESULTS.write_text("\n".join(lines) + "\n")
+    RESULTS_MD.write_text("\n".join(md) + "\n")
 
-    RESULTS_JSON.parent.mkdir(parents=True, exist_ok=True)
-    RESULTS_JSON.write_text("window.RESULTS = " + json.dumps({
-        "n_hotspots": int(len(h)), "n_random": int(len(r)),
-        "water_500m_hot": round(w5_h), "water_500m_rand": round(w5_r),
-        "ever_water_hot": round(ever_h), "ever_water_rand": round(ever_r), "ever_water_lift": round(ever_lift, 1),
-        "lost_water_hot": round(lost_h), "lost_water_rand": round(lost_r), "lost_water_lift": round(lost_lift, 1),
-        "median_dist_hot_m": round(d_h), "median_dist_rand_m": round(d_r),
-        "dip_hot": round(dip_h), "dip_rand": round(dip_r),
-        "median_rel_elev_hot_m": round(e_h, 1), "median_rel_elev_rand_m": round(e_r, 1),
-    }, indent=2) + ";\n")
-
-    # random baseline spots for the map's "The test" step
-    (ROOT / "docs" / "data" / "random.js").write_text("window.RANDOM_SPOTS = " + json.dumps(
-        [[round(a, 5), round(b, 5)] for a, b in zip(r["latitude"], r["longitude"])], separators=(",", ":")) + ";\n")
-
+    # ---------- charts ----------
     CHARTS.mkdir(parents=True, exist_ok=True)
-
-    # Chart 1: share of spots with old water nearby
-    fig, ax = plt.subplots(figsize=(8, 3.8))
-    labels = ["Water within 500 m\n(any time 1984 to 2021)", "Water within 150 m\n(any time 1984 to 2021)", "Water within 150 m\nthat has since gone"]
-    x = range(len(labels))
-    pairs = [(w5_h, w5_r), (ever_h, ever_r), (lost_h, lost_r)]
-    ax.bar([i - 0.18 for i in x], [p[0] for p in pairs], width=0.34, color=HOT, label="BBMP flood spots")
-    ax.bar([i + 0.18 for i in x], [p[1] for p in pairs], width=0.34, color=RAND, label="Random spots")
-    for i, (a, b) in enumerate(pairs):
-        ax.text(i - 0.18, a + 1, f"{a:.0f}%", ha="center", fontsize=10)
-        ax.text(i + 0.18, b + 1, f"{b:.0f}%", ha="center", fontsize=10)
-    ax.set_xticks(list(x), labels)
-    ax.set_ylabel("% of spots")
-    ax.set_ylim(0, max(max(p) for p in pairs) * 1.25 + 5)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(frameon=False, loc="upper right")
-    ax.set_title("Flood spots are not closer to old water than random spots", loc="left", fontsize=12)
+    plt.rcParams["font.family"] = "DejaVu Sans"
+    fig, ax = plt.subplots(figsize=(8.4, 3.9))
+    dot_histogram(ax, h["rel_500"], c["rel_500"], -16, 16, 1,
+                  "Flood spots sit lower than their surroundings", "Height compared with the land within 500 m",
+                  lambda v, _: "level" if v == 0 else f"{v:+.0f} m",
+                  [(R["rel_median"]["hot"], f"typical flood spot {R['rel_median']['hot']:+.1f} m", SPOT, 1.04),
+                   (R["rel_median"]["city"], f"typical random point {R['rel_median']['city']:+.1f} m", RAND, 0.9)])
     fig.tight_layout()
-    fig.savefig(CHARTS / "old_water_nearby.png", dpi=160)
+    fig.savefig(CHARTS / "height_vs_surroundings.png", dpi=170)
     plt.close(fig)
 
-    # Chart 2: height compared with the surrounding 500 m
-    fig, ax = plt.subplots(figsize=(7, 3.6))
-    bins = [x / 2 for x in range(-30, 31)]
-    ax.hist(r["rel_elev_m"].clip(-15, 15), bins=bins, density=True, color=RAND, alpha=0.55, label="Random spots")
-    ax.hist(h["rel_elev_m"].clip(-15, 15), bins=bins, density=True, color=HOT, alpha=0.75, label="BBMP flood spots")
-    ax.axvline(0, color="#111", lw=0.8)
-    ax.axvline(e_h, color=HOT, lw=1.5, ls="--")
-    ax.axvline(e_r, color=RAND, lw=1.5, ls="--")
-    ax.text(e_h - 0.3, ax.get_ylim()[1] * 0.92, f"median {e_h:+.1f} m", color=HOT, ha="right", fontsize=9)
-    ax.text(e_r + 0.3, ax.get_ylim()[1] * 0.80, f"median {e_r:+.1f} m", color=RAND, ha="left", fontsize=9)
-    ax.set_xlabel("Height compared with the surrounding 500 m (m; below zero = a dip)")
-    ax.set_yticks([])
-    ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.legend(frameon=False, loc="upper right")
-    ax.set_title("Flood spots sit in dips", loc="left", fontsize=12)
+    fig, ax = plt.subplots(figsize=(8.4, 3.9))
+    dot_histogram(ax, h["dist_to_water_m"].clip(upper=1999), c["dist_to_water_m"].clip(upper=1999), 0, 2000, 100,
+                  "Flood spots are no closer to old or current lakes", "Distance to the nearest water seen since 1984",
+                  lambda v, _: "0" if v == 0 else f"{v / 1000:g} km",
+                  [(R["dist_median"]["hot"], f"typical flood spot {P(R['dist_median']['hot'])} m", SPOT, 1.04),
+                   (R["dist_median"]["city"], f"typical random point {P(R['dist_median']['city'])} m", RAND, 0.9)])
     fig.tight_layout()
-    fig.savefig(CHARTS / "height_vs_surroundings.png", dpi=160)
+    fig.savefig(CHARTS / "distance_to_water.png", dpi=170)
     plt.close(fig)
 
-    print(RESULTS.read_text())
+    print(RESULTS_MD.read_text())
 
 
 if __name__ == "__main__":

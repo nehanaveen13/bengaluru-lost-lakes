@@ -227,7 +227,7 @@ def build_points():
 def measure_all(points, water, elev, progress=True):
     rows = []
     for i, (pid, group, la, lo) in enumerate(points, 1):
-        row = {"id": pid, "group": group, "latitude": round(la, 6), "longitude": round(lo, 6)}
+        row = {"id": pid, "group": group, "latitude": f"{la:.6f}", "longitude": f"{lo:.6f}"}
         w = measure_water(la, lo, water)
         if group == "matched":   # controls are only used for the height comparison
             row["on_current_water"] = w["on_current_water"]
@@ -238,7 +238,10 @@ def measure_all(points, water, elev, progress=True):
         rows.append(row)
         if progress and i % 200 == 0:
             print(f"  {i}/{len(points)}")
-    return pd.DataFrame(rows, columns=COLUMNS)
+    df = pd.DataFrame(rows, columns=COLUMNS)
+    for col in ("ever_water", "lost_water", "dist_to_water_m", "on_current_water"):
+        df[col] = df[col].astype("Int64")     # whole numbers, blank where not measured
+    return df
 
 
 def main():

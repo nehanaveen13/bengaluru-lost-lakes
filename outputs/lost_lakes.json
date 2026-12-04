@@ -1,0 +1,129 @@
+{
+  "n_lakes": 11,
+  "lakes_with_spot_within_1km": 7,
+  "baseline_n": 175,
+  "baseline_pct": 69,
+  "lakes": [
+    {
+      "lake": "Dharmambudhi",
+      "now": "Kempegowda Bus Station (Majestic)",
+      "latitude": 12.978,
+      "longitude": 77.5723,
+      "coord_precision": "OpenStreetMap location of the landmark",
+      "source": "https://www.thenewsminute.com/article/lost-lakes-bengaluru-majestic-bus-stand-stadiums-they-all-have-one-thing-common-44005",
+      "nearest_spot": "Nagamma nagara near Binny mill road",
+      "nearest_spot_km": 0.35,
+      "spots_within_1km": 3
+    },
+    {
+      "lake": "Sampangi",
+      "now": "Sree Kanteerava Stadium",
+      "latitude": 12.9693,
+      "longitude": 77.5927,
+      "coord_precision": "OpenStreetMap location of the landmark",
+      "source": "https://www.environmentandsociety.org/node/8282",
+      "nearest_spot": "Kumbargundi lead off drains",
+      "nearest_spot_km": 1.22,
+      "spots_within_1km": 0
+    },
+    {
+      "lake": "Shoolay (Shule)",
+      "now": "Bangalore Football Stadium",
+      "latitude": 12.9689,
+      "longitude": 77.6115,
+      "coord_precision": "OpenStreetMap location of the landmark",
+      "source": "https://www.thenewsminute.com/article/lost-lakes-bengaluru-majestic-bus-stand-stadiums-they-all-have-one-thing-common-44005",
+      "nearest_spot": "Magrath road and Brigade road junction",
+      "nearest_spot_km": 0.28,
+      "spots_within_1km": 2
+    },
+    {
+      "lake": "Akkitimmanahalli",
+      "now": "Hockey Stadium (Shanthinagar)",
+      "latitude": 12.9619,
+      "longitude": 77.6006,
+      "coord_precision": "OpenStreetMap location of the landmark",
+      "source": "https://www.thenewsminute.com/article/lost-lakes-bengaluru-majestic-bus-stand-stadiums-they-all-have-one-thing-common-44005",
+      "nearest_spot": "Michael church",
+      "nearest_spot_km": 0.75,
+      "spots_within_1km": 1
+    },
+    {
+      "lake": "Challaghatta",
+      "now": "Karnataka Golf Association course",
+      "latitude": 12.9517,
+      "longitude": 77.6477,
+      "coord_precision": "OpenStreetMap location of the landmark",
+      "source": "https://www.thenewsminute.com/article/lost-lakes-bengaluru-majestic-bus-stand-stadiums-they-all-have-one-thing-common-44005",
+      "nearest_spot": "Nandhini hotel backside on 100 feet road Indiranagar",
+      "nearest_spot_km": 1.16,
+      "spots_within_1km": 0
+    },
+    {
+      "lake": "Koramangala",
+      "now": "National Games Village",
+      "latitude": 12.9446,
+      "longitude": 77.6233,
+      "coord_precision": "OpenStreetMap location of the landmark",
+      "source": "https://www.thenatureofcities.com/2017/11/21/flash-floods-lost-waterscape/",
+      "nearest_spot": "Rajendra Nagara slum opp KPWD quarters",
+      "nearest_spot_km": 0.57,
+      "spots_within_1km": 4
+    },
+    {
+      "lake": "Siddikatte",
+      "now": "KR Market (City Market)",
+      "latitude": 12.9657,
+      "longitude": 77.5763,
+      "coord_precision": "OpenStreetMap location of the landmark",
+      "source": "https://newsable.asianetnews.com/south/why-bengaluru-drowns-in-every-rainy-season",
+      "nearest_spot": "Osman Khan Road near KR Market",
+      "nearest_spot_km": 0.48,
+      "spots_within_1km": 3
+    },
+    {
+      "lake": "Karanji",
+      "now": "Gandhi Bazaar",
+      "latitude": 12.9458,
+      "longitude": 77.5707,
+      "coord_precision": "OpenStreetMap location of the area",
+      "source": "https://newsable.asianetnews.com/south/why-bengaluru-drowns-in-every-rainy-season",
+      "nearest_spot": "RV Teachers College",
+      "nearest_spot_km": 1.19,
+      "spots_within_1km": 0
+    },
+    {
+      "lake": "Kadugondanahalli",
+      "now": "Ambedkar Medical College",
+      "latitude": 13.0241,
+      "longitude": 77.6142,
+      "coord_precision": "OpenStreetMap location of the landmark",
+      "source": "https://www.thenewsminute.com/article/lost-lakes-bengaluru-majestic-bus-stand-stadiums-they-all-have-one-thing-common-44005",
+      "nearest_spot": "Low lying areas of Chamundi nagar",
+      "nearest_spot_km": 1.82,
+      "spots_within_1km": 0
+    },
+    {
+      "lake": "Nagashettihalli",
+      "now": "ISRO headquarters",
+      "latitude": 13.0363,
+      "longitude": 77.571,
+      "coord_precision": "OpenStreetMap location of the landmark",
+      "source": "https://www.thenewsminute.com/article/lost-lakes-bengaluru-majestic-bus-stand-stadiums-they-all-have-one-thing-common-44005",
+      "nearest_spot": "Siddeshwara layout",
+      "nearest_spot_km": 0.29,
+      "spots_within_1km": 1
+    },
+    {
+      "lake": "Domlur",
+      "now": "Domlur BDA Layout",
+      "latitude": 12.9644,
+      "longitude": 77.635,
+      "coord_precision": "OpenStreetMap location of the area",
+      "source": "https://www.thenewsminute.com/article/lost-lakes-bengaluru-majestic-bus-stand-stadiums-they-all-have-one-thing-common-44005",
+      "nearest_spot": "Cambridge layout (near Jogupalya)",
+      "nearest_spot_km": 0.73,
+      "spots_within_1km": 3
+    }
+  ]
+}
