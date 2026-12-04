@@ -148,11 +148,14 @@ label.lg{cursor:pointer}
 #swipe{position:fixed;top:0;bottom:0;width:44px;margin-left:-22px;z-index:998;cursor:ew-resize;touch-action:none}
 #swipe[hidden]{display:none}
 #swipe::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px rgb(10 30 40/.5)}
-#swipe i{position:absolute;left:2px;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center}
+#swipe i{position:absolute;left:2px;top:80%;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center}
 #swipe i svg{width:20px;height:20px}
-#swipe b{position:absolute;top:50%;margin-top:32px;padding:3px 10px;border-radius:11px;background:var(--surface);box-shadow:var(--shadow);font-size:12.5px;white-space:nowrap}
+#swipe b{position:absolute;top:80%;margin-top:32px;padding:3px 10px;border-radius:11px;background:var(--surface);box-shadow:var(--shadow);font-size:12.5px;white-space:nowrap}
 #swipe .l{right:30px}#swipe .r{left:30px}
-.tourNav{display:flex;gap:10px;margin:14px 0 16px}
+.tourNav{display:flex;gap:8px;align-items:center;margin:0 0 16px}
+.tourNav .note{flex:1}
+.tourNav .btn{min-height:40px;padding:0 14px;font-size:14px;margin:0}
+.tourNav .btn:disabled{opacity:.45;cursor:default}
 .share{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 8px}
 .share .btn{min-height:40px;font-size:14px;padding:0 14px}
 .share .note{overflow-wrap:anywhere}
@@ -247,10 +250,9 @@ label.lg{cursor:pointer}
       </details>
       </div>
       <div id="tour" hidden>
-        <p class="note" id="tourCount" style="margin-bottom:4px"></p>
+        <div class="tourNav"><span class="note" id="tourCount"></span><button class="btn quiet" id="tourPrev" type="button">Previous</button><button class="btn primary" id="tourNext" type="button">Next lake</button></div>
         <h2 id="tourName" tabindex="-1"></h2>
         <p id="tourNow"></p>
-        <div class="tourNav"><button class="btn quiet" id="tourPrev" type="button">Previous</button><button class="btn primary" id="tourNext" type="button">Next lake</button></div>
         <div class="big"><span class="num" id="tourHa"></span><span id="tourYr"></span></div>
         <p id="tourFacts" style="margin-top:8px"></p>
         <p class="note" id="tourHint"></p>
@@ -879,10 +881,11 @@ label.lg{cursor:pointer}
   // ---------- compare: the 1915 sheet left of a divider, today's map right of it ----------
   const swipe = $('swipe');
   const clipOld = () => {
-    const pane = map.getPane('old');
-    if (!cmp) { pane.style.clipPath = ''; return; }
-    const a = map.containerPointToLayerPoint([0, 0]), b = map.containerPointToLayerPoint([cmpX, map.getSize().y]);
+    const pane = map.getPane('old'), words = map.getPane('labels');
+    if (!cmp) { pane.style.clipPath = words.style.clipPath = ''; return; }
+    const a = map.containerPointToLayerPoint([0, 0]), b = map.containerPointToLayerPoint([cmpX, map.getSize().y]), c = map.containerPointToLayerPoint([map.getSize().x, 0]);
     pane.style.clipPath = `polygon(${a.x}px ${a.y}px, ${b.x}px ${a.y}px, ${b.x}px ${b.y}px, ${a.x}px ${b.y}px)`;
+    words.style.clipPath = `polygon(${b.x}px ${a.y}px, ${c.x}px ${a.y}px, ${c.x}px ${b.y}px, ${b.x}px ${b.y}px)`;   // today's place names stay on today's side
   };
   const placeSwipe = x => {
     const W = map.getSize().x;
@@ -933,7 +936,7 @@ label.lg{cursor:pointer}
     tourDone = () => { if (cmp && stop >= 0) placeSwipe(map.latLngToContainerPoint(t.c).x); };
     map.once('moveend', tourDone);
     const b = L.latLngBounds(t.r).pad(1.1);
-    calm ? map.fitBounds(b, {...pad(), maxZoom: 16, animate: false}) : map.flyToBounds(b, {...pad(), maxZoom: 16, duration: 1.1});
+    calm ? map.fitBounds(b, {...pad(), maxZoom: 16.5, animate: false}) : map.flyToBounds(b, {...pad(), maxZoom: 16.5, duration: 1.1});
     $('pages').scrollTop = 0;
   }
   function startTour() {
