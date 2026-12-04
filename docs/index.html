@@ -190,7 +190,7 @@ label.lg{cursor:pointer}
 
 <div class="tools">
   <label class="chip fade" id="oldFadeWrap" hidden>Fade <input type="range" id="oldFade" min="15" max="100" value="85" aria-label="How strongly to show the 1915 map"></label>
-  <button class="chip" id="oldBtn" aria-pressed="false" type="button" title="Lay the 1915 survey sheets under the map. About 11 MB, fetched from the archive.">1915 map</button>
+  <button class="chip" id="oldBtn" aria-pressed="false" type="button" title="Lay the 1915 survey sheets under the map. About 28 MB, fetched from the archive as you watch.">1915 map</button>
   <button class="chip" id="satBtn" aria-pressed="false" type="button">Satellite</button>
 </div>
 
@@ -786,24 +786,32 @@ label.lg{cursor:pointer}
     oldBtn.setAttribute('aria-pressed', on); $('oldFadeWrap').hidden = !on; oldState = on ? 'on' : 'off';
   };
   async function fetchOld() {
-    const O = window.OldLakes, want = O.SHEETS.filter(s => s.id === 'H9' || s.id === 'G12');
+    const O = window.OldLakes, order = ['H9', 'G12', 'H5', 'H13', 'G8', 'G16'], want = order.map(id => O.SHEETS.find(s => s.id === id));
+    const dLat = D.shift.north / 110620, dLon = D.shift.east / 108500, box = cityB.pad(0.04);
     oldState = 'loading'; oldBtn.disabled = true;
     try {
       oldBtn.textContent = 'Opening the archive...';
-      const zip = await O.openArchive(), dLat = D.shift.north / 110620, dLon = D.shift.east / 108500;
+      const zip = await O.openArchive();
       for (let i = 0; i < want.length; i++) {
-        const S = want[i];
-        oldBtn.textContent = `Fetching sheet ${i + 1} of ${want.length}...`;
-        const bmp = await O.loadBitmap(zip, S), url = await O.rectify(bmp, O.cornersOf(bmp, S.corners), 4096);
+        // only the part of each sheet that lies over the city is kept
+        const S = want[i], w = Math.max(S.w, box.getWest() - dLon), e = Math.min(S.e, box.getEast() - dLon), n = Math.min(S.n, box.getNorth() - dLat), s = Math.max(S.s, box.getSouth() - dLat);
+        if (w >= e || s >= n) continue;
+        if (oldState === 'loading') oldBtn.textContent = `Fetching sheet ${i + 1} of ${want.length}...`;
+        const bmp = await O.loadBitmap(zip, S);
+        const url = await O.rectify(bmp, O.cornersOf(bmp, S.corners), 4096, [(w - S.w) / (S.e - S.w), (S.n - n) / (S.n - S.s), (e - S.w) / (S.e - S.w), (S.n - s) / (S.n - S.s)]);
         bmp.close();
-        oldMaps.push(L.imageOverlay(url, [[S.s + dLat, S.w + dLon], [S.n + dLat, S.e + dLon]], {pane: 'old', opacity: $('oldFade').value / 100,
-          attribution: '1915 map: Survey of India, scanned by <a href="https://zenodo.org/records/18140156">Old Survey of India Maps</a> (CC BY 4.0)'}));
+        const layer = L.imageOverlay(url, [[s + dLat, w + dLon], [n + dLat, e + dLon]], {pane: 'old', opacity: $('oldFade').value / 100,
+          attribution: '1915 map: Survey of India, scanned by <a href="https://zenodo.org/records/18140156">Old Survey of India Maps</a> (CC BY 4.0)'});
+        oldMaps.push(layer);
+        if (oldState === 'on') layer.addTo(map);
+        if (i === 1) { oldBtn.textContent = '1915 map'; oldBtn.disabled = false; showOld(true); }   // the two central sheets are enough to start; the edges follow
       }
-      oldBtn.textContent = '1915 map'; oldBtn.disabled = false; showOld(true);
     } catch (e) {
       console.error('1915 map failed', e);
-      oldMaps.length = 0; oldState = 'idle'; oldBtn.textContent = 'Archive not reachable'; 
-      setTimeout(() => { oldBtn.textContent = '1915 map'; oldBtn.disabled = false; }, 4000);
+      if (oldState === 'loading') {
+        oldMaps.length = 0; oldState = 'idle'; oldBtn.textContent = 'Archive not reachable';
+        setTimeout(() => { oldBtn.textContent = '1915 map'; oldBtn.disabled = false; }, 4000);
+      }
     }
   }
   oldBtn.addEventListener('click', () => oldState === 'idle' ? fetchOld() : oldState !== 'loading' && showOld(oldState !== 'on'));

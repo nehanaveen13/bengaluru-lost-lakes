@@ -130,8 +130,10 @@
   }
   // Straighten a sheet: its four frame corners go to the corners of an n x n picture, north up.
   // Two triangles, each moved by its own affine transform, so all four corners land exactly.
-  async function rectify(bmp, C, n) {
-    const c = new OffscreenCanvas(n, n), g = c.getContext('2d'), [NW, NE, SW, SE] = C;
+  // box = [west, north, east, south] as fractions of the sheet, to cut out just one part of it.
+  async function rectify(bmp, C, n, box) {
+    const [u0, v0, u1, v1] = box || [0, 0, 1, 1], ox = -u0 * n, oy = -v0 * n;
+    const c = new OffscreenCanvas(Math.max(1, Math.round((u1 - u0) * n)), Math.max(1, Math.round((v1 - v0) * n))), g = c.getContext('2d'), [NW, NE, SW, SE] = C;
     g.imageSmoothingQuality = 'high';
     const place = (a, b, d, A, B, Dd, clip) => {
       const u0 = b[0] - a[0], u1 = b[1] - a[1], v0 = d[0] - a[0], v1 = d[1] - a[1], det = u0 * v1 - v0 * u1;
@@ -143,8 +145,8 @@
       g.drawImage(bmp, 0, 0);
       g.restore();
     };
-    place(NW, NE, SW, [0, 0], [n, 0], [0, n], false);
-    place(NE, SE, SW, [n, 0], [n, n], [0, n], true);
+    place(NW, NE, SW, [ox, oy], [ox + n, oy], [ox, oy + n], false);
+    place(NE, SE, SW, [ox + n, oy], [ox + n, oy + n], [ox, oy + n], true);
     return URL.createObjectURL(await c.convertToBlob({type: 'image/jpeg', quality: 0.86}));
   }
 
