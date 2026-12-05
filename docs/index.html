@@ -152,6 +152,7 @@ label.lg{cursor:pointer}
 #swipe i svg{width:20px;height:20px}
 #swipe b{position:absolute;top:80%;margin-top:32px;padding:3px 10px;border-radius:11px;background:var(--surface);box-shadow:var(--shadow);font-size:12.5px;white-space:nowrap}
 #swipe .l{right:30px}#swipe .r{left:30px}
+.nb{white-space:nowrap}
 .tourNav{display:flex;gap:8px;align-items:center;margin:0 0 16px}
 .tourNav .note{flex:1}
 .tourNav .btn{min-height:40px;padding:0 14px;font-size:14px;margin:0}
@@ -235,7 +236,7 @@ label.lg{cursor:pointer}
       <p>The old Survey of India maps call them tanks, which is fair. Each one is a valley that somebody dammed with an earth bank to hold the monsoon rain, and nearly every lake in Bengaluru started out that way. Here they all are, lifted off the 1915 map and laid over today's city.</p>
       <div class="fate" id="fate" role="img" aria-label="What became of the lakes"></div>
       <div class="fates" id="fates"></div>
-      <p><span class="tk gone"></span> <strong>Gone</strong> means less than a tenth of the old lake is water today. <span class="tk shrunk"></span> <strong>Shrunk</strong> means less than half. <span class="tk still"></span> <strong>Still there</strong> means most of it survived.</p>
+      <p><span class="nb"><span class="tk gone"></span> <strong>Gone</strong></span> means less than a tenth of the old lake is water today. <span class="nb"><span class="tk shrunk"></span> <strong>Shrunk</strong></span> means less than half. <span class="nb"><span class="tk still"></span> <strong>Still there</strong></span> means most of it survived.</p>
       <p>You have probably stood on one. Majestic bus stand used to be Dharmambudhi lake, Kanteerava stadium was Sampangi, and the KGA golf course was Challaghatta. Hover over any shape (or tap it) to see what it was.</p>
       <p><button class="btn quiet" id="tourBtn" type="button">Take the tour</button></p>
       <p class="note">If the lake story is true, the flood spots on the next page should pile up on the mustard-coloured shapes.</p>
@@ -956,7 +957,7 @@ label.lg{cursor:pointer}
   function endTour(quiet) {
     if (stop < 0) return;
     stop = -1; wantCmp = false; if (tourDone) map.off('moveend', tourDone);
-    $('intro').hidden = false; $('tour').hidden = true;
+    $('intro').hidden = false; $('tour').hidden = true; $('pages').scrollTop = 0;
     if (tourCmp && cmp) setCmp(false);
     if (tourOld) { if (oldState === 'on') showOld(false); else if (oldState === 'loading') oldWhenReady = false; }
     if (tourSat && sat) setSat(false);
