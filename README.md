@@ -1,21 +1,21 @@
 # Bengaluru's lost lakes
 
-In 1915 the Survey of India mapped Bengaluru at an inch to the mile and drew every lake. This project reads those sheets again, lays each lake over today's city in its old outline, checks what became of it, and then tests the thing people say every monsoon: that the city floods where its lakes used to be.
+Every monsoon we hear the same thing: Bengaluru floods because it built over its lakes. I wanted to see how true that is. So I dug out the Survey of India's 1915 maps of the city, pulled every lake off them, laid them over today's map, and checked what happened to each one. Then I compared them with the places BBMP says flood.
 
-**Tank or lake?** The same thing. Almost every lake in Bengaluru is man-made: a valley dammed with an earth bank to hold the monsoon. The old word for that is a tank (kere in Kannada), and it is the word printed on the 1915 sheets. The live map says "lake". This README says "tank" where it is talking about the old map.
+**Tank or lake?** Same thing. Nearly every lake in Bengaluru is man-made. Somebody dammed a valley with an earth bank to hold the monsoon rain. The old word for that is a tank (kere in Kannada), and that's the word on the 1915 maps. The live map says "lake". In this README I say "tank" when I'm talking about the old maps.
 
-**[Open the live map](https://nehanaveen13.github.io/bengaluru-lost-lakes/)**, or start with **[the tour of nine lost lakes](https://nehanaveen13.github.io/bengaluru-lost-lakes/#tour)**: each stop splits the map between the 1915 sheet and today's satellite view.
+**[Open the live map](https://nehanaveen13.github.io/bengaluru-lost-lakes/)**, or start with **[the tour of nine lost lakes](https://nehanaveen13.github.io/bengaluru-lost-lakes/#tour)**. At each stop you get the 1915 map on one side and today's satellite photo on the other.
 
 [![The tour at its first stop: the 1915 sheet shows Dharmambudhi tank holding water, and across the divider the same outline lies over today's Majestic bus station](docs/tour.jpg)](https://nehanaveen13.github.io/bengaluru-lost-lakes/#tour)
 
 [![The map: tanks from the 1915 survey sheets drawn over Bengaluru, lost ones in ochre and surviving ones in blue](docs/preview.jpg)](https://nehanaveen13.github.io/bengaluru-lost-lakes/)
 
-## What it found
+## What I found
 
-1. **155 tanks stood inside today's city limits. 92 of them are gone or shrunk.** 51 are gone (under a tenth of the old outline is water today), 41 have shrunk to under half, 63 are still there. By area, 47% of the 1915 tank surface is dry land now. Dharmambudhi is the Majestic bus station, Challaghatta a golf course, Sampangi a stadium.
-2. **Flood spots sit beside lost tanks about twice as often as chance, and still rarely.** 9% of BBMP's flood spots are within 150 m of a lost tank, against 4% of random points in the city (p = 0.009). That is 17 spots out of 186. Tanks that still hold water show no such pull (3% vs 5%).
-3. **The valley does the work, not the lake.** Tanks were built across valleys, and flood spots sit in valleys: 60% are at least 1 m below the land around them, against 39% of random points. Once you know how low a place is, a lost tank next door multiplies its odds of being a flood spot by 1.2 (95% range 0.6 to 2.3), which includes no effect at all. Each metre lower multiplies them by 1.16, tank or no tank.
-4. **BBMP's list needs cleaning before anyone builds on it.** 18 of its 209 points are missing coordinates, fall outside the city, or sit in the wrong zone (one Mahadevapura point is in west Bengaluru). Five more are exact duplicates.
+1. **There were 155 tanks inside today's city limits, and 92 of them are gone or shrunk.** 51 are gone (less than a tenth of the old tank is water today), 41 have shrunk to less than half, and 63 are still there. By area, 47% of what was water in 1915 is dry land now. Majestic bus stand used to be Dharmambudhi tank, Kanteerava stadium was Sampangi, and the KGA golf course was Challaghatta.
+2. **Yes, flood spots are more common next to lost tanks, but not by much.** 17 of BBMP's 186 flood spots (9%) are within 150 m of a lost tank. For random points in the city it's 4% (p = 0.009). Tanks that still have water don't show this at all (3% vs 5%).
+3. **The valley matters more than the tank.** Every tank was made by damming a valley, and flood spots love valleys. 60% of them sit at least 1 m below the land around them, against 39% of random points. Once I account for how low a place is, a lost tank next door raises its odds of being a flood spot only 1.2 times (95% range 0.6 to 2.3), which could mean no effect at all. Each extra metre of depth raises the odds 1.16 times, tank or no tank.
+4. **BBMP's flood list needs cleaning before anyone builds on it.** 18 of its 209 points have no coordinates, fall outside the city, or sit in the wrong zone (one Mahadevapura point is in west Bengaluru). Five more are exact duplicates.
 
 | | BBMP flood spots | Random points in the city | Difference |
 |---|---|---|---|

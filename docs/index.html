@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bengaluru's lost lakes</title>
-<meta name="description" content="The lakes on a 1915 survey map of Bengaluru, what became of them, and whether the city floods where they stood.">
+<meta name="description" content="I laid the lakes from a 1915 map over today's Bengaluru to see what happened to them, and whether we really flood where they used to be.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Bengaluru's lost lakes">
-<meta property="og:description" content="155 lakes from a 1915 survey map, laid over today's city. Flood spots sit beside the lost ones twice as often as chance, and the valley explains why.">
+<meta property="og:description" content="155 lakes from a 1915 map, laid over today's Bengaluru. 92 are gone or shrunk. So do we flood where they used to be? A little, and mostly because of the valleys they sat in.">
 <meta property="og:image" content="https://nehanaveen13.github.io/bengaluru-lost-lakes/preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d181d">
@@ -205,8 +205,8 @@ label.lg{cursor:pointer}
 
 <div class="tools">
   <label class="chip fade" id="oldFadeWrap" hidden>Fade <input type="range" id="oldFade" min="15" max="100" value="85" aria-label="How strongly to show the 1915 map"></label>
-  <button class="chip" id="cmpBtn" aria-pressed="false" type="button" hidden title="Split the map: the 1915 sheet on the left of a divider, today on the right.">Compare</button>
-  <button class="chip" id="oldBtn" aria-pressed="false" type="button" title="Lay the 1915 survey sheets under the map. About 28 MB, fetched from the archive as you watch.">1915 map</button>
+  <button class="chip" id="cmpBtn" aria-pressed="false" type="button" hidden title="Splits the map in two: 1915 on the left of the line, today on the right.">Compare</button>
+  <button class="chip" id="oldBtn" aria-pressed="false" type="button" title="Puts the 1915 map under the city. It is about 28 MB and loads straight from the archive, so give it a moment.">1915 map</button>
   <button class="chip" id="satBtn" aria-pressed="false" type="button">Satellite</button>
 </div>
 
@@ -219,7 +219,7 @@ label.lg{cursor:pointer}
   <button class="handle" id="handle" type="button" aria-label="Expand or collapse panel"><span></span></button>
   <div class="head">
     <h1>Bengaluru's lost lakes</h1>
-    <p class="sub">The lakes on a 1915 survey map, what became of them, and whether the city floods where they stood. <a href="https://github.com/nehanaveen13/bengaluru-lost-lakes">How this was made</a></p>
+    <p class="sub">Every monsoon we hear that Bengaluru floods because it built over its lakes. I dug out a 1915 map to check. <a href="https://github.com/nehanaveen13/bengaluru-lost-lakes">How it was made</a></p>
   </div>
   <div class="tabs" role="tablist" aria-label="Story steps">
     <button role="tab" id="tab-0" aria-controls="page-0" aria-selected="true" type="button">Lakes</button>
@@ -231,111 +231,111 @@ label.lg{cursor:pointer}
   <div class="pages" id="pages">
     <section class="page on" id="page-0" role="tabpanel" aria-labelledby="tab-0">
       <div id="intro">
-      <h2>In 1915 this ground held <span data-n="tanks.n_city">155</span> lakes.</h2>
-      <p>The Survey of India drew each one at an inch to the mile and called it a tank: a valley dammed with an earth bank to hold the monsoon. Almost every lake in Bengaluru began that way. This map reads those sheets again and lays each lake, in its old outline, over the city that grew on top.</p>
+      <h2>In 1915 there were <span data-n="tanks.n_city">155</span> lakes where the city is now.</h2>
+      <p>The old Survey of India maps call them tanks, which is fair. Each one is a valley that somebody dammed with an earth bank to hold the monsoon rain, and nearly every lake in Bengaluru started out that way. Here they all are, lifted off the 1915 map and laid over today's city.</p>
       <div class="fate" id="fate" role="img" aria-label="What became of the lakes"></div>
       <div class="fates" id="fates"></div>
-      <p><span class="tk gone"></span> <strong>Gone</strong>: under a tenth of the old outline is water today. <span class="tk shrunk"></span> <strong>Shrunk</strong>: under half. <span class="tk still"></span> <strong>Still there</strong>.</p>
-      <p>Dharmambudhi is the Majestic bus station. Challaghatta is a golf course. Sampangi is a stadium. Point at any shape to see what it was, or go and look at them one by one.</p>
-      <p><button class="btn quiet" id="tourBtn" type="button">Tour the lost lakes</button></p>
-      <p class="note">If the city floods where its lakes used to be, the flood spots should land on the ochre.</p>
+      <p><span class="tk gone"></span> <strong>Gone</strong> means less than a tenth of the old lake is water today. <span class="tk shrunk"></span> <strong>Shrunk</strong> means less than half. <span class="tk still"></span> <strong>Still there</strong> means most of it survived.</p>
+      <p>You have probably stood on one. Majestic bus stand used to be Dharmambudhi lake, Kanteerava stadium was Sampangi, and the KGA golf course was Challaghatta. Hover over any shape (or tap it) to see what it was.</p>
+      <p><button class="btn quiet" id="tourBtn" type="button">Take the tour</button></p>
+      <p class="note">If the lake story is true, the flood spots on the next page should pile up on the mustard-coloured shapes.</p>
       <details>
-        <summary>How the lakes were read off the map</summary>
+        <summary>How the lakes came off the old map</summary>
         <ul>
-          <li>Six sheets printed in 1914 and 1915, scanned by the <a href="https://zenodo.org/records/18140156" target="_blank" rel="noopener">Old Survey of India Maps</a> archive. Your browser can <a href="tools/oldlakes.html">rebuild the layer</a> from them in about three minutes.</li>
-          <li>On the sheet a lake is a pale or blue shape closed in by a black outline with an embankment on one side. Every shape the rules found was then checked by eye against the sheet.</li>
-          <li>The sheets were moved <span id="shift"></span> to sit on today's coordinates. Outlines are good to about 50 m.</li>
-          <li>Lakes already built over when the surveyors came are not there to read: Siddikatte (KR Market) and Karanji (Gandhi Bazaar) are streets on the 1915 sheet. Very small ponds are skipped. One the sheet names, Shule Tank, was traced by hand and is marked so.</li>
+          <li>They come from six map sheets printed in 1914 and 1915, scanned and shared by the <a href="https://zenodo.org/records/18140156" target="_blank" rel="noopener">Old Survey of India Maps</a> archive. You don't have to take my word for it. Your browser can <a href="tools/oldlakes.html">redo the whole thing</a> from those scans in about three minutes.</li>
+          <li>On the map, a lake is a pale or blue patch with a black line around it and an embankment along one side. Code picked out every patch like that, and then each one was checked against the map by eye. About half were thrown out, because the code was just as happy to call a stray number or a bend in a stream a lake.</li>
+          <li>Old maps don't line up with GPS, so the sheets were slid <span id="shift"></span> to fit. Expect the outlines to be right to within about 50 m.</li>
+          <li>A few famous lakes are missing because they were already gone by 1915. Siddikatte (KR Market) and Karanji (Gandhi Bazaar) show up as streets on the map. Very small ponds are skipped too, except Shule Tank, which the map names, so that one was traced by hand.</li>
         </ul>
       </details>
       </div>
       <div id="tour" hidden>
-        <div class="tourNav"><span class="note" id="tourCount"></span><button class="btn quiet" id="tourPrev" type="button">Previous</button><button class="btn primary" id="tourNext" type="button">Next lake</button></div>
+        <div class="tourNav"><span class="note" id="tourCount"></span><button class="btn quiet" id="tourPrev" type="button">Back</button><button class="btn primary" id="tourNext" type="button">Next lake</button></div>
         <h2 id="tourName" tabindex="-1"></h2>
         <p id="tourNow"></p>
         <div class="big"><span class="num" id="tourHa"></span><span id="tourYr"></span></div>
         <p id="tourFacts" style="margin-top:8px"></p>
         <p class="note" id="tourHint"></p>
-        <p><button class="btn ghost" id="tourEnd" type="button" style="padding:0">End the tour</button></p>
+        <p><button class="btn ghost" id="tourEnd" type="button" style="padding:0">Leave the tour</button></p>
       </div>
     </section>
 
     <section class="page" id="page-1" role="tabpanel" aria-labelledby="tab-1">
-      <h2>Does the city flood where its lakes used to be?</h2>
-      <div class="verdict"><i style="background:var(--lost)"></i><span><strong>About twice as often as chance, and still rarely.</strong> <span data-n="losttank_150.hot" data-f="pct">9%</span> of flood spots sit within 150 m of a lost lake, against <span data-n="losttank_150.city" data-f="pct">4%</span> of random points in the city. That is <span data-n="losttank_150.hot_n">17</span> spots out of <span data-n="n_hotspots">186</span>.</span></div>
+      <h2>So do we flood where the lakes used to be?</h2>
+      <div class="verdict"><i style="background:var(--lost)"></i><span><strong>A little, yes. But it's a small part of the story.</strong> Of the <span data-n="n_hotspots">186</span> flood spots on BBMP's list, <span data-n="losttank_150.hot_n">17</span> are within 150 m of a lost lake. That's <span data-n="losttank_150.hot" data-f="pct">9%</span>. If you dropped pins on the city at random, about <span data-n="losttank_150.city" data-f="pct">4%</span> would land that close.</span></div>
       <figure>
-        <figcaption>How far each flood spot is from the nearest lost lake</figcaption>
+        <figcaption>How far is each flood spot from the nearest lost lake?</figcaption>
         <svg class="chart" id="chart-tank" role="img" aria-label="Dot histogram: flood spots sit a little closer to lost lakes than random points do"></svg>
-        <div class="clegend"><span><span class="key" style="background:var(--spot)"></span>Flood spot</span><span><span class="key sq" style="background:var(--rand);opacity:.45"></span>If like random points</span><span><span class="key dash"></span>Typical</span></div>
+        <div class="clegend"><span><span class="key" style="background:var(--spot)"></span>Flood spot</span><span><span class="key sq" style="background:var(--rand);opacity:.45"></span>Where random points would fall</span><span><span class="key dash"></span>Typical</span></div>
       </figure>
-      <p class="note">Each dot is one of the <span data-n="n_hotspots">186</span> flood-prone spots BBMP lists with a usable location, the same dot as on the map. The grey shape is where the dots would stack if they were scattered like <span data-n="n_city">986</span> random points in the city. A lost lake is one that is gone or shrunk.</p>
+      <p class="note">Each purple dot is one flood spot from BBMP's list (the <span data-n="n_hotspots">186</span> that could be placed on a map), and it's the same dot you see on the map. The grey shape shows where the dots would pile up if floods had nothing to do with lakes. It comes from scattering <span data-n="n_city">986</span> random points over the city. "Lost" means gone or shrunk.</p>
       <details>
-        <summary>See the numbers</summary>
+        <summary>Show me the numbers</summary>
         <table><thead><tr><th></th><th>Flood spots</th><th>Random points</th></tr></thead><tbody>
-          <tr><td>Standing on a lost lake's bed</td><td data-n="losttank_bed.hot" data-f="pct"></td><td data-n="losttank_bed.city" data-f="pct"></td></tr>
+          <tr><td>Right on an old lake bed</td><td data-n="losttank_bed.hot" data-f="pct"></td><td data-n="losttank_bed.city" data-f="pct"></td></tr>
           <tr><td>Within 150 m of a lost lake</td><td data-n="losttank_150.hot" data-f="pct"></td><td data-n="losttank_150.city" data-f="pct"></td></tr>
           <tr><td>Within 500 m of a lost lake</td><td data-n="losttank_500.hot" data-f="pct"></td><td data-n="losttank_500.city" data-f="pct"></td></tr>
-          <tr><td>Within 150 m of a lake that still holds water</td><td data-n="stilltank_150.hot" data-f="pct"></td><td data-n="stilltank_150.city" data-f="pct"></td></tr>
-          <tr><td>Typical distance to a lost lake</td><td data-n="losttank_dist_median.hot" data-f="m"></td><td data-n="losttank_dist_median.city" data-f="m"></td></tr>
+          <tr><td>Within 150 m of a lake that's still there</td><td data-n="stilltank_150.hot" data-f="pct"></td><td data-n="stilltank_150.city" data-f="pct"></td></tr>
+          <tr><td>Typical distance to the nearest lost lake</td><td data-n="losttank_dist_median.hot" data-f="m"></td><td data-n="losttank_dist_median.city" data-f="m"></td></tr>
         </tbody></table>
       </details>
-      <p class="note" style="margin-top:12px">Lakes that still hold water show no such pull. So something about the lost ones matters. The next step asks what.</p>
+      <p class="note" style="margin-top:12px">Oddly, lakes that still have water don't pull flood spots towards them at all. So something is different about the lost ones, and the next page gets into what.</p>
     </section>
 
     <section class="page" id="page-2" role="tabpanel" aria-labelledby="tab-2">
-      <h2>The valley does the work, not the lake.</h2>
-      <div class="verdict"><i style="background:var(--spot)"></i><span>Lakes were built across valleys, and flood spots sit in valleys: <span data-n="dip.hot" data-f="pct">60%</span> are at least 1 m below the land around them, against <span data-n="dip.city" data-f="pct">39%</span> of random points. <strong>Once you know how low a place is, a lost lake next door adds nothing you can measure.</strong></span></div>
+      <h2>It turns out the valley matters more than the lake.</h2>
+      <div class="verdict"><i style="background:var(--spot)"></i><span>Remember, every lake here was made by damming a valley. And flood spots love valleys. <span data-n="dip.hot" data-f="pct">60%</span> of them sit at least a metre below the land around them, compared with <span data-n="dip.city" data-f="pct">39%</span> of random points. <strong>So once I know how low a spot is, knowing there was a lake next door doesn't add anything I can measure.</strong></span></div>
       <figure>
-        <figcaption>How high each flood spot sits compared with the land within 500 m</figcaption>
+        <figcaption>How high or low each flood spot sits, compared with the land within 500 m</figcaption>
         <svg class="chart" id="chart-rel" role="img" aria-label="Dot histogram: flood spots are shifted towards lower ground than random points"></svg>
-        <div class="clegend"><span><span class="key" style="background:var(--spot)"></span>Flood spot</span><span><span class="key sq" style="background:var(--rand);opacity:.45"></span>If like random points</span><span><span class="key dash"></span>Typical</span></div>
+        <div class="clegend"><span><span class="key" style="background:var(--spot)"></span>Flood spot</span><span><span class="key sq" style="background:var(--rand);opacity:.45"></span>Where random points would fall</span><span><span class="key dash"></span>Typical</span></div>
       </figure>
-      <p class="note">On the map, the <span class="key sq" style="background:var(--spot);opacity:.45"></span>purple wash is ground lower than its surroundings, worked out from satellite elevation data. The lakes sit in it like beads on a string.</p>
+      <p class="note">On the map, the <span class="key sq" style="background:var(--spot);opacity:.45"></span>purple haze is low ground, meaning land that sits below its surroundings (worked out from satellite height data). Look at how the lakes line up along it, one below the other.</p>
       <details>
-        <summary>Lake or valley, in numbers</summary>
+        <summary>Lake or valley? The numbers</summary>
         <ul>
-          <li>Knowing only that a place is beside a lost lake multiplies its odds of being a flood spot by <span data-n="lake_vs_valley.odds_lake_alone" data-f="x1"></span> (95% range <span data-n="lake_vs_valley.odds_lake_alone_lo" data-f="x1"></span> to <span data-n="lake_vs_valley.odds_lake_alone_hi" data-f="x1"></span>).</li>
-          <li>Once its height against the land within 1 km is known, the lake is worth <span data-n="lake_vs_valley.odds_lake_given_valley" data-f="x1"></span> (<span data-n="lake_vs_valley.odds_lake_given_valley_lo" data-f="x1"></span> to <span data-n="lake_vs_valley.odds_lake_given_valley_hi" data-f="x1"></span>), which includes no effect at all.</li>
-          <li>Each metre lower multiplies the odds by <span data-n="lake_vs_valley.odds_per_m_lower_given_lake" data-f="x2"></span>, lake or no lake.</li>
-          <li>In the lowest fifth of the city's ground, <span data-n="lake_vs_valley.low.hot" data-f="pct"></span> of flood spots and <span data-n="lake_vs_valley.low.city" data-f="pct"></span> of random points are beside a lost lake.</li>
+          <li>If all I know is that a place is next to a lost lake, its odds of being a flood spot go up <span data-n="lake_vs_valley.odds_lake_alone" data-f="x1"></span> times (it could be anywhere from <span data-n="lake_vs_valley.odds_lake_alone_lo" data-f="x1"></span> to <span data-n="lake_vs_valley.odds_lake_alone_hi" data-f="x1"></span>).</li>
+          <li>Once I also know how low it sits compared with the land within 1 km, the lake's share drops to <span data-n="lake_vs_valley.odds_lake_given_valley" data-f="x1"></span> times (<span data-n="lake_vs_valley.odds_lake_given_valley_lo" data-f="x1"></span> to <span data-n="lake_vs_valley.odds_lake_given_valley_hi" data-f="x1"></span>). That range includes 1, which would mean no effect at all.</li>
+          <li>Every extra metre of depth raises the odds <span data-n="lake_vs_valley.odds_per_m_lower_given_lake" data-f="x2"></span> times, whether or not there was ever a lake.</li>
+          <li>Take only the lowest fifth of the city. There, <span data-n="lake_vs_valley.low.hot" data-f="pct"></span> of flood spots are beside a lost lake, and so are <span data-n="lake_vs_valley.low.city" data-f="pct"></span> of random points.</li>
         </ul>
       </details>
       <details>
-        <summary>How hard was the valley result tested?</summary>
+        <summary>Did I try to break this?</summary>
         <ul>
-          <li>Against points in the same neighbourhood (300 to 1,500 m away), <span data-n="matched.lower_pct" data-f="pct"></span> of flood spots are the lower of the two. Chance would give 50%.</li>
-          <li>Averaging the ground over 150 m first, so single buildings and road cuts don't count: <span data-n="smooth.hot" data-f="pct"></span> vs <span data-n="smooth.city" data-f="pct"></span>.</li>
-          <li>Counting only spots at least 250 m apart (<span data-n="declustered.n"></span> of <span data-n="n_hotspots"></span>): <span data-n="declustered.hot" data-f="pct"></span> vs <span data-n="dip.city" data-f="pct"></span>.</li>
-          <li>The gap of <span data-n="bootstrap_gap.gap"></span> points has a 95% range of <span data-n="bootstrap_gap.lo"></span> to <span data-n="bootstrap_gap.hi"></span>.</li>
+          <li>Each flood spot was compared with ordinary points in its own neighbourhood (300 m to 1.5 km away). The flood spot was the lower one <span data-n="matched.lower_pct" data-f="pct"></span> of the time. A coin toss would give 50%.</li>
+          <li>Blurring the height data over 150 m, so that one building or an underpass can't fake a dip, gives <span data-n="smooth.hot" data-f="pct"></span> against <span data-n="smooth.city" data-f="pct"></span>.</li>
+          <li>Dropping flood spots that sit within 250 m of another one leaves <span data-n="declustered.n"></span> of <span data-n="n_hotspots"></span>. It's still <span data-n="declustered.hot" data-f="pct"></span> against <span data-n="dip.city" data-f="pct"></span>.</li>
+          <li>The gap between flood spots and random points is <span data-n="bootstrap_gap.gap"></span> percentage points, and it could plausibly be anywhere from <span data-n="bootstrap_gap.lo"></span> to <span data-n="bootstrap_gap.hi"></span>.</li>
         </ul>
       </details>
-      <p class="note" style="margin-top:12px">Read plainly: a lost lake marks low ground, and low ground floods whether or not a lake ever stood on it. Bringing a lake back helps where it holds water; it does not move the valley.</p>
+      <p class="note" style="margin-top:12px">How I read it: a lost lake is a good sign that you're standing in low ground, and low ground floods whether or not there was ever a lake on it. Bringing a lake back could help where it can actually hold water, but the valley around it will still be a valley.</p>
     </section>
 
     <section class="page" id="page-3" role="tabpanel" aria-labelledby="tab-3">
-      <h2>Check any place</h2>
+      <h2>Check your own street</h2>
       <div class="check">
-        <span style="flex:1 1 180px">Click anywhere on the map to read the ground there.</span>
+        <span style="flex:1 1 180px">Tap anywhere on the map to see how low it sits and which old lake is closest.</span>
         <button class="btn quiet" id="locate" type="button">Use my location</button>
       </div>
       <div id="reading" aria-live="polite"></div>
       <div class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Majestic, Hebbal, Silk Board..." autocomplete="off" aria-label="Search lakes, flood spots and news events">
+        <input id="q" type="search" placeholder="Try Majestic, Hebbal, Silk Board..." autocomplete="off" aria-label="Search lakes, flood spots and news events">
       </div>
       <ul class="list" id="results" aria-live="polite"></ul>
-      <details><summary>Lost lakes with a known name</summary><ul class="list" id="named"></ul></details>
-      <details><summary>Largest lost lakes</summary><ul class="list" id="largest"></ul></details>
-      <details><summary>Flood spots on a lost lake's bed</summary><ul class="list" id="onbed"></ul></details>
-      <details><summary>Deepest dips on BBMP's list</summary><ul class="list" id="deepest"></ul></details>
-      <details><summary>Floods in the news</summary><ul class="list" id="events"></ul></details>
-      <p class="note">By Neha Naveen. Lakes: Survey of India one-inch sheets, 1914-15, scanned by the Old Survey of India Maps archive (CC BY 4.0); present-day water from OpenStreetMap contributors and EC JRC/Google Global Surface Water. Flood spots: BBMP Storm Water Drain department's 2020 list, via Citizen Matters (<span data-n="n_unplaced"></span> of its <span data-n="n_listed"></span> points could not be placed and are left out). Elevation: Terrarium tiles (SRTM). City limits: DataMeet. A reading of old maps and the ground, not an official flood warning.</p>
+      <details><summary>Lost lakes we know by name</summary><ul class="list" id="named"></ul></details>
+      <details><summary>The biggest lost lakes</summary><ul class="list" id="largest"></ul></details>
+      <details><summary>Flood spots sitting on an old lake bed</summary><ul class="list" id="onbed"></ul></details>
+      <details><summary>The lowest-lying flood spots</summary><ul class="list" id="deepest"></ul></details>
+      <details><summary>Floods that made the news</summary><ul class="list" id="events"></ul></details>
+      <p class="note">By Neha Naveen. The old lakes come from Survey of India one-inch maps of 1914-15, scanned by the Old Survey of India Maps archive (CC BY 4.0). Today's water is from OpenStreetMap contributors and the EC JRC/Google Global Surface Water data. The flood spots are from the BBMP Storm Water Drain department's 2020 list, via Citizen Matters (<span data-n="n_unplaced"></span> of its <span data-n="n_listed"></span> points couldn't be placed, so they're left out). Ground heights are from Terrarium tiles (SRTM) and the city boundary is from DataMeet. This is a personal project that reads old maps and the lie of the land. It isn't an official flood warning.</p>
     </section>
   </div>
 
   <div class="foot">
     <button class="btn ghost" id="prev" type="button" disabled>Back</button>
-    <button class="btn primary" id="next" type="button">Next: the floods</button>
+    <button class="btn primary" id="next" type="button">Next: do we flood there?</button>
   </div>
 </aside>
 
@@ -531,11 +531,11 @@ label.lg{cursor:pointer}
 
   // ---------- flood spots, random points, lost lakes, news ----------
   const spots = D.spots, markers = [], TK = D.tanks;
-  const FATE = ['Gone', 'Shrunk', 'Still there'];
+  const FATE = ['Gone', 'Shrunk', 'Still there'], SINCE = ['gone now', 'shrunk since', 'still there'];
   const tankTitle = t => !t.name ? 'Unnamed lake' : /lake|tank|kere/i.test(t.name) ? t.name : t.name + ' Lake';
   const ha = v => (v < 10 ? v.toFixed(1) : p0(v)) + ' ha';
-  const tankLine = s => s.bed >= 0 ? `It stands on the bed of ${tankTitle(TK[s.bed])}, drawn on the ${TK[s.bed].yr} sheet.` :
-    s.tk >= 2000 ? 'No lost lake within 2 km.' : `Nearest lost lake: ${metres(s.tk)} away.`;
+  const tankLine = s => s.bed >= 0 ? `It sits on the old bed of ${tankTitle(TK[s.bed])}, which is on the ${TK[s.bed].yr} map.` :
+    s.tk >= 2000 ? 'There is no lost lake within 2 km.' : `The nearest lost lake is ${metres(s.tk)} away.`;
   const spotR = s => s.severe ? 6.5 : 5;
   const spotLayer = L.layerGroup();
   const halo = L.circleMarker([0, 0], {radius: 12, fill: false, weight: 2.5, interactive: false});
@@ -548,7 +548,7 @@ label.lg{cursor:pointer}
       const el = document.createElement('div'); el.className = 'pop';
       el.innerHTML = `<h4>${esc(s.name)}</h4><p class="z">${esc(s.zone)} zone, rated ${s.severe ? 'severe' : 'moderate'} by BBMP</p>
         <div class="big"><span class="num">${Math.abs(s.rel).toFixed(1)} m</span><span>${side(s.rel)} the land within 500 m</span></div>
-        <p>Its surroundings average ${esc(height(s.valley, 'the land within 1 km'))}. ${esc(tankLine(s))}</p>
+        <p>The neighbourhood as a whole sits ${esc(height(s.valley, 'the land within 1 km'))}. ${esc(tankLine(s))}</p>
         <div class="prof"></div>${s.note ? `<p class="q">BBMP note: ${esc(s.note)}</p>` : ''}`;
       addProfile(el.querySelector('.prof'), s.lat, s.lon);
       return el;
@@ -586,10 +586,10 @@ label.lg{cursor:pointer}
     pg.bindPopup(() => {
       const ns = spots[spotById.get(t.near[0])];
       return `<div class="pop"><h4>${esc(tankTitle(t))}</h4><p class="z">${FATE[t.st]}${t.now ? ', now ' + esc(t.now) : ''}</p>
-        <div class="big"><span class="num">${ha(t.ha)}</span><span>on the ${t.yr} survey sheet</span></div>
-        <p>${t.w}% of that outline is water today.${t.wet < 25 ? ' The sheet shows it as a dry bed behind its embankment.' : ''}</p>
-        <p>${t.n150 ? `${t.n150} BBMP flood spot${t.n150 > 1 ? 's' : ''} within 150 m.` : 'No BBMP flood spot within 150 m.'} Nearest: ${esc(ns.name)}, ${t.near[1] ? esc(metres(t.near[1])) + ' from its edge' : 'on its bed'}.</p>
-        <p class="q">${t.in ? '' : 'Outside BBMP limits. '}${t.hand ? 'Traced by hand from the Survey of India one-inch sheet, which prints it as a small pond. Good' : 'Outline read from the Survey of India one-inch sheet, good'} to about 50 m.</p></div>`;
+        <div class="big"><span class="num">${ha(t.ha)}</span><span>on the ${t.yr} map</span></div>
+        <p>${t.w ? t.w + '% of it is still water today.' : 'None of it is water today.'}${t.wet < 25 ? ` Even in ${t.yr} the map shows it as a dry bed behind its embankment.` : ''}</p>
+        <p>${t.n150 ? `There ${t.n150 > 1 ? 'are' : 'is'} ${t.n150} BBMP flood spot${t.n150 > 1 ? 's' : ''} within 150 m.` : 'There is no BBMP flood spot within 150 m.'} The nearest is ${esc(ns.name)}, ${t.near[1] ? esc(metres(t.near[1])) + ' from the old shore' : 'right on the old lake bed'}.</p>
+        <p class="q">${t.in ? '' : 'This one is outside BBMP limits. '}${t.hand ? `Traced by hand from the ${t.yr} Survey of India map, which shows it as a small pond.` : `Outline taken from the ${t.yr} Survey of India map.`} It should be right to within about 50 m.</p></div>`;
     }, {maxWidth: 290});
     tankLayer.addLayer(pg);
     return pg;
@@ -599,7 +599,7 @@ label.lg{cursor:pointer}
   const evMarkers = EV.map((e, i) => L.marker([e.latitude, e.longitude], {icon: L.divIcon({className: 'evicon', html: String(i + 1), iconSize: [26, 26]}), keyboard: false, zIndexOffset: 500})
     .bindTooltip(`<b>${esc(e.event)}</b>${esc(fmtDate(e.date))}`, tipOpts(-14))
     .bindPopup(`<div class="pop"><h4>${esc(e.event)}</h4><p class="z">${esc(e.area)}, ${esc(fmtDate(e.date))}</p><p>${esc(e.what_happened)}.</p>
-      <p class="q">Pin placed at: ${esc(e.coord_precision)}. <a href="${esc(e.source)}" target="_blank" rel="noopener">Read the report</a></p></div>`, {maxWidth: 290})
+      <p class="q">Where the pin is: ${esc(e.coord_precision)}. <a href="${esc(e.source)}" target="_blank" rel="noopener">Read the news report</a></p></div>`, {maxWidth: 290})
     .addTo(evLayer));
 
   // ---------- charts: one dot per flood spot; the grey shape is the spread of random points ----------
@@ -650,17 +650,17 @@ label.lg{cursor:pointer}
 
   // ---------- map key, which doubles as layer switches on the last step ----------
   const LAYERS = {
-    spots: {layer: spotLayer, rows: [['<span class="dt" style="background:var(--spot);box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px var(--line)"></span>', 'BBMP flood spot (larger: rated severe)']]},
+    spots: {layer: spotLayer, rows: [['<span class="dt" style="background:var(--spot);box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px var(--line)"></span>', 'BBMP flood spot (bigger dot: rated severe)']]},
     random: {layer: randLayer, rows: [['<span class="dt" style="background:var(--rand);width:7px;height:7px"></span>', 'Random point']]},
     wash: {layer: wash, rows: [['<span class="sw" style="background:var(--spot);opacity:.45"></span>', 'Low ground (below the land within 1 km)']]},
     tanks: {layer: tankLayer, rows: [['<span class="tk gone"></span>', '1915 lake, gone'], ['<span class="tk shrunk"></span>', '1915 lake, shrunk'], ['<span class="tk still"></span>', '1915 lake, still there']]},
-    water: {layer: water, rows: [['<span class="sw" style="background:var(--satwater)"></span>', 'Satellite, 1984 on: water still there'], ['<span class="sw" style="background:var(--satgone)"></span>', 'Satellite: water gone since 1984'], ['<span class="sw" style="background:var(--came)"></span>', 'Satellite: water that came and went']]},
-    events: {layer: evLayer, rows: [['<span class="evn" style="width:16px;height:16px;font-size:10px">1</span>', 'Flood in the news']]}
+    water: {layer: water, rows: [['<span class="sw" style="background:var(--satwater)"></span>', 'Satellite (since 1984): water still there'], ['<span class="sw" style="background:var(--satgone)"></span>', 'Satellite: water gone since 1984'], ['<span class="sw" style="background:var(--came)"></span>', 'Satellite: water that comes and goes']]},
+    events: {layer: evLayer, rows: [['<span class="evn" style="width:16px;height:16px;font-size:10px">1</span>', 'A flood that made the news']]}
   };
   const STEPS = [
-    {name: 'lakes', on: ['tanks'], next: 'Next: the floods'},
-    {name: 'floods', on: ['tanks', 'spots', 'random'], next: 'Next: the valleys'},
-    {name: 'valleys', on: ['tanks', 'spots', 'wash'], next: 'Explore the map'},
+    {name: 'lakes', on: ['tanks'], next: 'Next: do we flood there?'},
+    {name: 'floods', on: ['tanks', 'spots', 'random'], next: 'Next: so why?'},
+    {name: 'valleys', on: ['tanks', 'spots', 'wash'], next: 'Now check your street'},
     {name: 'explore', on: ['tanks', 'spots', 'wash', 'events']}
   ];
   const OLD_HASH = {'#claim': 0, '#test': 1, '#finding': 2};   // links from the first version of this page
@@ -760,35 +760,35 @@ label.lg{cursor:pointer}
     pin.setLatLng([lat, lon]).addTo(map);
     if (narrow()) $('sheet').classList.remove('min');
     $('pages').scrollTop = 0;
-    say('Reading the ground...');
+    say('Checking the ground here...');
     try {
       const t = await M.measureTerrain(lat, lon, ground());
       const lower = D.random.filter(r => r[2] > t.rel_500).length / D.random.length * 100;
       const near = spots.map((s, i) => [km(lat, lon, s.lat, s.lon), i]).sort((a, b) => a[0] - b[0])[0], ns = spots[near[1]];
-      const verdict = t.rel_500 <= -3 ? 'A clear dip.' : t.rel_500 <= -1 ? 'A dip.' : t.rel_500 < 1 ? 'About level.' : 'Higher ground.';
+      const verdict = t.rel_500 <= -3 ? 'This is a proper dip.' : t.rel_500 <= -1 ? 'A bit of a dip.' : t.rel_500 < 1 ? 'Pretty much level.' : 'You are on higher ground.';
       const nt = TK.map((k, i) => [tankDist(k, lat, lon), i]).sort((a, b) => a[0] - b[0])[0], tk = TK[nt[1]];
-      const tankSays = nt[0] === 0 ? `In 1915 this was the bed of <a href="#explore" id="neartank">${esc(tankTitle(tk))}</a> (${FATE[tk.st].toLowerCase()}).` :
-        `Nearest 1915 lake: <a href="#explore" id="neartank">${esc(tankTitle(tk))}</a> (${FATE[tk.st].toLowerCase()}), ${esc(metres(nt[0]))} away.`;
+      const tankSays = nt[0] === 0 ? `In 1915 this spot was inside <a href="#explore" id="neartank">${esc(tankTitle(tk))}</a> (${SINCE[tk.st]}).` :
+        `The nearest 1915 lake is <a href="#explore" id="neartank">${esc(tankTitle(tk))}</a> (${SINCE[tk.st]}), ${esc(metres(nt[0]))} away.`;
       box.innerHTML = `<div class="reading">
         <div class="big"><span class="num">${Math.abs(t.rel_500).toFixed(1)} m</span><span>${side(t.rel_500)} the land within 500 m</span></div>
-        <p><strong>${verdict}</strong> Lower than ${p0(lower)}% of random points in the city. ${p0(t.elev_m)} m above sea level.</p>
+        <p><strong>${verdict}</strong> It is lower than about ${p0(lower)}% of the city, at ${p0(t.elev_m)} m above sea level.</p>
         <div class="meter"><i style="left:${Math.max(1, Math.min(99, 100 - lower)).toFixed(0)}%"></i></div><div class="ends"><span>Lowest ground in the city</span><span>Highest</span></div>
         <div class="prof"></div>
         <p style="margin-top:8px">${tankSays}</p>
-        <p>Nearest flood spot on BBMP's list: <a href="#explore" id="near">${esc(ns.name)}</a>, ${esc(metres(near[0] * 1000))} away.</p>
-        ${M.inPolygon(cityLonLat, lon, lat) ? '' : '<p>This point is outside BBMP limits.</p>'}
+        <p>The nearest spot on BBMP's flood list is <a href="#explore" id="near">${esc(ns.name)}</a>, ${esc(metres(near[0] * 1000))} away.</p>
+        ${M.inPolygon(cityLonLat, lon, lat) ? '' : '<p>This is outside BBMP limits, so the flood list does not cover it.</p>'}
         <div class="share"><button class="btn quiet" id="shareBtn" type="button">Share this spot</button><span class="note" id="shareMsg" role="status"></span></div>
-        <p class="note" style="margin:0">A reading of the ground from 30 m satellite elevation data. Not a flood forecast.</p></div>`;
+        <p class="note" style="margin:0">This comes from satellite height data with 30 m pixels, so treat it as a rough guide. It isn't a flood forecast.</p></div>`;
       addProfile(box.querySelector('.prof'), lat, lon);
       $('shareBtn').addEventListener('click', async () => {
         // the link carries the spot only when someone asks for one, rounded to about 10 m
-        const hash = `#at=${lat.toFixed(4)},${lon.toFixed(4)}`, url = location.origin + location.pathname + hash, lake = tk.name ? tankTitle(tk) : 'a lake', fate = FATE[tk.st].toLowerCase();
-        const text = (nt[0] === 0 ? `In 1915 this spot in Bengaluru was the bed of ${lake} (${fate} today).` : `This spot in Bengaluru is ${metres(nt[0])} from ${lake} on the 1915 survey map (${fate} today).`) +
-          ` The ground here sits ${Math.abs(t.rel_500).toFixed(1)} m ${side(t.rel_500)} the land around it. Check your own street:`;
+        const hash = `#at=${lat.toFixed(4)},${lon.toFixed(4)}`, url = location.origin + location.pathname + hash, lake = tk.name ? tankTitle(tk) : 'a lake', fate = SINCE[tk.st];
+        const text = (nt[0] === 0 ? `On a 1915 map, this spot in Bengaluru is inside ${lake} (${fate}).` : `This spot in Bengaluru is ${metres(nt[0])} from ${lake} on a 1915 map (${fate}).`) +
+          ` It sits ${Math.abs(t.rel_500).toFixed(1)} m ${side(t.rel_500)} the land around it. Check your own street:`;
         try { history.replaceState(null, '', hash); } catch (e) {}
         try {
           if (navigator.share && narrow()) await navigator.share({title: "Bengaluru's lost lakes", text, url});
-          else { await navigator.clipboard.writeText(text + ' ' + url); $('shareMsg').textContent = 'Copied. Paste it anywhere.'; }
+          else { await navigator.clipboard.writeText(text + ' ' + url); $('shareMsg').textContent = 'Link copied. Paste it wherever you like.'; }
         } catch (e) {
           if (e.name !== 'AbortError') $('shareMsg').innerHTML = `Copy this link: <a href="${esc(url)}">${esc(url)}</a>`;
         }
@@ -831,7 +831,7 @@ label.lg{cursor:pointer}
     TK.map((t, i) => i).filter(i => TK[i].name && norm(tankTitle(TK[i]) + ' ' + TK[i].now).includes(n)).slice(0, 6).forEach(i => out.appendChild(tankItem(i)));
     EV.forEach((v, i) => { if (norm(v.event + ' ' + v.area).includes(n)) out.appendChild(evItem(i)); });
     spots.map((s, i) => i).filter(i => norm(spots[i].name + ' ' + spots[i].zone).includes(n)).slice(0, 8).forEach(i => out.appendChild(spotItem(i)));
-    if (!out.children.length) out.innerHTML = `<li class="empty">Nothing on the map matches "${esc(q)}". Try Majestic, Hebbal or Koramangala.</li>`;
+    if (!out.children.length) out.innerHTML = `<li class="empty">Couldn't find "${esc(q)}". Try Majestic, Hebbal or Koramangala.</li>`;
   });
   $('q').addEventListener('keydown', e => { if (e.key === 'Enter') $('results').querySelector('button')?.click(); });
 
@@ -857,7 +857,7 @@ label.lg{cursor:pointer}
         // only the part of each sheet that lies over the city is kept
         const S = want[i], w = Math.max(S.w, box.getWest() - dLon), e = Math.min(S.e, box.getEast() - dLon), n = Math.min(S.n, box.getNorth() - dLat), s = Math.max(S.s, box.getSouth() - dLat);
         if (w >= e || s >= n) continue;
-        if (oldState === 'loading') oldBtn.textContent = `Fetching sheet ${i + 1} of ${want.length}...`;
+        if (oldState === 'loading') oldBtn.textContent = `Loading map ${i + 1} of ${want.length}...`;
         const bmp = await O.loadBitmap(zip, S);
         const url = await O.rectify(bmp, O.cornersOf(bmp, S.corners), 4096, [(w - S.w) / (S.e - S.w), (S.n - n) / (S.n - S.s), (e - S.w) / (S.e - S.w), (S.n - s) / (S.n - S.s)]);
         bmp.close();
@@ -870,7 +870,7 @@ label.lg{cursor:pointer}
     } catch (e) {
       console.error('1915 map failed', e);
       if (oldState === 'loading') {
-        oldMaps.length = 0; oldState = 'idle'; wantCmp = false; oldWhenReady = true; oldBtn.textContent = 'Archive not reachable';
+        oldMaps.length = 0; oldState = 'idle'; wantCmp = false; oldWhenReady = true; oldBtn.textContent = "Couldn't reach the archive";
         if (stop >= 0) tourHint();
         setTimeout(() => { oldBtn.textContent = '1915 map'; oldBtn.disabled = false; }, 4000);
       }
@@ -916,21 +916,21 @@ label.lg{cursor:pointer}
   const tourStops = [...new Map(TK.map((t, i) => [t.t, i]).filter(([k, i]) => k >= 0 && TK[i].st < 2 && TK[i].in).sort((a, b) => a[0] - b[0] || TK[a[1]].ha - TK[b[1]].ha)).values()];
   let tourCmp = false, tourSat = false, tourOld = false, tourDone = null;
   function tourHint() {
-    $('tourHint').textContent = narrow() || !window.OldLakes ? "The outline is the 1915 shore, drawn over today's satellite view." :
-      cmp ? "Drag the divider across the lake: the 1915 sheet is on its left, today's satellite view on its right." :
-      oldState === 'loading' ? 'Fetching the 1915 sheet from the archive. The outline is the 1915 shore.' : 'The outline is the 1915 shore.';
+    $('tourHint').textContent = narrow() || !window.OldLakes ? "The outline shows where the shore was in 1915, drawn over today's satellite photo." :
+      cmp ? 'Drag the white line across the lake. Left of it is 1915, right of it is today.' :
+      oldState === 'loading' ? 'The 1915 map is still loading. For now, the outline shows where the shore was.' : 'The outline shows where the shore was in 1915.';
   }
   function showStop(k) {
     stop = Math.max(0, Math.min(tourStops.length - 1, k));
     const i = tourStops[stop], t = TK[i], ns = spots[spotById.get(t.near[0])];
-    $('tourCount').textContent = `Lost lake ${stop + 1} of ${tourStops.length}`;
+    $('tourCount').textContent = `Lake ${stop + 1} of ${tourStops.length}`;
     $('tourName').textContent = tankTitle(t);
-    $('tourNow').innerHTML = `${FATE[t.st]}. Today it is <strong>${esc(t.now)}</strong>.`;
-    $('tourHa').textContent = ha(t.ha); $('tourYr').textContent = `on the ${t.yr} survey sheet`;
-    $('tourFacts').innerHTML = `${t.hand ? 'The sheet prints only a small pond here, traced by hand.' : t.wet < 25 ? 'The sheet draws it as a dry bed behind its embankment.' : 'The sheet draws it holding water.'}
-      ${t.w ? t.w + '% of that outline is water today.' : 'None of that outline is water today.'}
-      Nearest flood spot on BBMP's list: ${esc(ns.name)}, ${t.near[1] ? esc(metres(t.near[1])) + ' from its edge' : 'on its bed'}.`;
-    $('tourPrev').disabled = stop === 0; $('tourNext').textContent = stop === tourStops.length - 1 ? 'Finish' : 'Next lake';
+    $('tourNow').innerHTML = `${t.st ? 'Most of it is gone.' : "It's gone."} Today this is <strong>${esc(t.now)}</strong>.`;
+    $('tourHa').textContent = ha(t.ha); $('tourYr').textContent = `on the ${t.yr} map`;
+    $('tourFacts').innerHTML = `${t.hand ? `By ${t.yr} only a small pond was left, so this one was traced by hand.` : t.wet < 25 ? `Even in ${t.yr} the map shows it as a dry bed behind its embankment.` : `The ${t.yr} map shows it full of water.`}
+      ${t.w ? 'About ' + t.w + '% of it is still water.' : 'None of it is water today.'}
+      The nearest spot on BBMP's flood list is ${esc(ns.name)}, ${t.near[1] ? esc(metres(t.near[1])) + ' from the old shore' : 'right on the old lake bed'}.`;
+    $('tourPrev').disabled = stop === 0; $('tourNext').textContent = stop === tourStops.length - 1 ? 'Done' : 'Next lake';
     tourHint(); paint();
     tankShapes[i].setStyle({weight: 3.5, fillOpacity: 0.06, opacity: 1});   // let the sheet and the satellite view show through this one
     map.closePopup(); if (tourDone) map.off('moveend', tourDone);
