@@ -1,0 +1,183 @@
+/* Bengaluru's lost lakes: styles for the map page (docs/index.html). */
+/* VOICE: a calm field guide; plain words, one finding at a time.
+   IDEA: a 1915 survey sheet laid over the city. Every lake the surveyors drew is on the map in its old outline;
+         valleys carry a purple wash, and every flood spot is one dot, the same dot on the map and in the chart.
+   PICTURE: the full-bleed map inside the city limits; lakes that survive in lake blue, lost ones in ochre, flood spots in plum.
+   COLOUR and TYPE: rain-washed grey paper; Familjen Grotesk for headings, Public Sans for reading.
+   LAYOUT: map fills the screen; a floating notebook on the left (a bottom sheet on phones); map key bottom right. */
+:root{color-scheme:light dark;
+  --paper:light-dark(#eef2f3,#0d181d);--surface:light-dark(#ffffff,#142229);--ink:light-dark(#13232b,#e4edf0);
+  --muted:light-dark(#566870,#93a6ae);--line:light-dark(#dde5e8,#24363f);--soft:light-dark(#f3f6f7,#1a2c34);
+  --lake:light-dark(#2c6ea8,#5b9bd5);--lost:#c9952f;--came:light-dark(#a9bfcc,#4b6573);
+  --satwater:light-dark(#1fb5d6,#5ee0c8);--satgone:light-dark(#b5391f,#c4452f);
+  --spot:light-dark(#6b2f8c,#9b59cf);--rand:light-dark(#7a8990,#8a9aa2);
+  --shadow:0 1px 2px rgb(10 30 40/.08),0 12px 32px rgb(10 30 40/.16);--r:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#map{position:fixed;inset:0;background:var(--paper)}
+h1,h2,.num,summary{font-family:"Familjen Grotesk",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+a{color:inherit;text-underline-offset:2px}
+:focus-visible{outline:3px solid var(--lake);outline-offset:2px}
+
+.sheet{position:fixed;z-index:1000;top:16px;left:16px;bottom:16px;width:420px;display:flex;flex-direction:column;background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.head{padding:22px 24px 0}
+h1{font-size:30px;line-height:1.05;font-weight:700;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14.5px;line-height:1.45}
+.handle{display:none}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 24px;padding:4px;background:var(--soft);border-radius:12px}
+.tabs button{border:0;background:none;border-radius:9px;padding:7px 4px;cursor:pointer;font-size:14.5px;color:var(--muted);min-height:44px;display:flex;align-items:center;justify-content:center;line-height:1.15}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(10 30 40/.14)}
+.pages{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px 24px 10px}
+.page{display:none}
+.page.on{display:block;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:23px;line-height:1.14;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+.page p{margin:0 0 12px}
+.note{font-size:14px;color:var(--muted)}
+.key{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.key.sq{border-radius:3px}
+.key.dash{width:0;height:12px;border-radius:0;border-left:2px dashed var(--muted);vertical-align:-2px}
+
+figure{margin:14px 0 12px}
+figcaption{font-size:13.5px;font-weight:700;margin-bottom:2px}
+.chart{display:block;width:100%;overflow:visible}
+.chart text{font:12px "Public Sans",sans-serif;fill:var(--muted)}
+.chart .lab{fill:var(--ink);font-weight:500}
+.chart .d{fill:var(--spot);stroke:var(--surface);stroke-width:1.5;cursor:pointer}
+.chart .d.on{stroke:var(--ink);stroke-width:2}
+.clegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:4px}
+.verdict{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:15px;margin-bottom:12px}
+.verdict i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px}
+.pages details{border-top:1px solid var(--line);padding:10px 0}
+.pages details:last-of-type{border-bottom:1px solid var(--line);margin-bottom:12px}
+summary{cursor:pointer;font-weight:600;font-size:15px;min-height:28px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px 0;transition:transform .2s}
+details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+.pages details ul:not(.list){margin:8px 0 2px;padding-left:18px;font-size:14px}
+.pages details li{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}
+th,td{text-align:right;padding:5px 0 5px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-weight:400}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{color:var(--muted);font-size:12.5px}
+
+.check{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.reading{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.big{display:flex;align-items:baseline;gap:0 8px;flex-wrap:wrap;margin-bottom:4px}
+.num{font-size:28px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.reading p{font-size:14px;margin:0 0 6px}
+.meter{height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--spot) 55%,transparent),var(--soft) 60%);margin:10px 0 4px;position:relative}
+.meter i{position:absolute;top:-3px;width:4px;height:14px;border-radius:2px;background:var(--ink);transform:translateX(-2px)}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.prof{margin-top:8px}
+.prof svg{display:block;width:100%;height:auto}
+.prof text{font:11px "Public Sans",sans-serif;fill:var(--muted)}
+.search{position:relative;margin:2px 0 8px}
+.search input{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 14px 0 40px;font-size:16px}
+.search svg{position:absolute;left:13px;top:14px;width:18px;height:18px;color:var(--muted)}
+.list{list-style:none;margin:0;padding:0}
+.pages details .list{padding-top:4px}
+.pages details .list li{margin:0}
+.list button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;width:calc(100% + 20px);padding:9px 10px;margin:0 -10px;border-radius:10px}
+.list button:hover,.list button:focus-visible{background:var(--soft)}
+.list small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+.list strong{display:block;font-weight:700;font-size:15px;line-height:1.3}
+.pip{flex:none;width:12px;height:12px;border-radius:50%;background:var(--spot);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.evn{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--surface);font:600 12px/1 "Familjen Grotesk",sans-serif}
+.empty{color:var(--muted);font-size:14px;padding:6px 0}
+.fate{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:14px 0 8px}
+.fate i{display:block;min-width:4px}
+.fates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.fate .gone{background:var(--lost)}.fate .shrunk{background:repeating-linear-gradient(135deg,var(--lost) 0 4px,var(--lake) 4px 8px)}.fate .still{background:var(--lake)}
+.fates div{font-size:13px;color:var(--muted);line-height:1.3}
+.fates b{display:block;font:700 22px/1.1 "Familjen Grotesk",sans-serif;color:var(--ink)}
+.tk{flex:none;display:inline-block;width:16px;height:12px;border-radius:3px;vertical-align:-1px}
+.tk.gone{background:color-mix(in srgb,var(--lost) 60%,transparent);border:1.5px solid var(--lost)}
+.tk.shrunk{background:repeating-linear-gradient(135deg,var(--lost) 0 3px,color-mix(in srgb,var(--lake) 45%,transparent) 3px 6px);border:1.5px solid var(--lost)}
+.tk.still{background:color-mix(in srgb,var(--lake) 60%,transparent);border:1.5px solid var(--lake)}
+.old{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.old input[type=range]{flex:1 1 120px;accent-color:var(--lake)}
+
+.foot{display:flex;align-items:center;gap:10px;padding:14px 24px 18px;border-top:1px solid var(--line)}
+.btn{border:0;border-radius:12px;min-height:44px;padding:0 18px;cursor:pointer;font-weight:700;font-size:15px;white-space:nowrap}
+.primary{background:var(--ink);color:var(--surface);margin-left:auto}
+.quiet{background:var(--soft);color:var(--ink)}
+.ghost{background:none;color:var(--muted);padding:0 10px}
+.ghost:disabled{visibility:hidden}
+
+.legend{position:fixed;z-index:999;right:16px;bottom:30px;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;font-size:13px;width:244px}
+.legend>summary{display:none}
+.lg{display:flex;gap:10px;align-items:flex-start;padding:3px 0}
+label.lg{cursor:pointer}
+.lg input{flex:none;width:16px;height:16px;margin:1px 0 0;accent-color:var(--spot)}
+.rows{flex:1;display:grid;gap:6px}
+.row{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.row .sw{width:16px;height:12px;border-radius:3px;justify-self:center}
+.row .dt{width:11px;height:11px;border-radius:50%;justify-self:center}
+.row .ln{width:16px;height:0;border-top:2px solid var(--ink);opacity:.7;justify-self:center}
+.row .tk,.row .evn{justify-self:center}
+.tools{position:fixed;z-index:999;right:16px;top:16px;display:flex;gap:8px}
+.chip{height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--surface);box-shadow:var(--shadow);cursor:pointer;font-size:14px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.chip:disabled{cursor:progress;opacity:.8}
+.chip.fade{display:flex;align-items:center;gap:8px;cursor:default;font-weight:500}
+.chip.fade[hidden]{display:none}
+.chip.fade input{width:110px;accent-color:var(--lake)}
+.chip[hidden]{display:none}
+#swipe{position:fixed;top:0;bottom:0;width:44px;margin-left:-22px;z-index:998;cursor:ew-resize;touch-action:none}
+#swipe[hidden]{display:none}
+#swipe::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px rgb(10 30 40/.5)}
+#swipe i{position:absolute;left:2px;top:80%;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center}
+#swipe i svg{width:20px;height:20px}
+#swipe b{position:absolute;top:80%;margin-top:32px;padding:3px 10px;border-radius:11px;background:var(--surface);box-shadow:var(--shadow);font-size:12.5px;white-space:nowrap}
+#swipe .l{right:30px}#swipe .r{left:30px}
+.nb{white-space:nowrap}
+.tourNav{display:flex;gap:8px;align-items:center;margin:0 0 16px}
+.tourNav .note{flex:1}
+.tourNav .btn{min-height:40px;padding:0 14px;font-size:14px;margin:0}
+.tourNav .btn:disabled{opacity:.45;cursor:default}
+.share{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 8px}
+.share .btn{min-height:40px;font-size:14px;padding:0 14px}
+.share .note{overflow-wrap:anywhere}
+#tip{position:fixed;z-index:2000;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.35;box-shadow:var(--shadow);max-width:240px}
+#tip b{display:block}
+
+.leaflet-container{font:inherit;background:var(--paper)}
+.leaflet-control-zoom{border:0!important;box-shadow:var(--shadow)!important;border-radius:12px!important;overflow:hidden}
+.leaflet-control-zoom a{background:var(--surface)!important;color:var(--ink)!important;width:40px!important;height:40px!important;line-height:40px!important;border-color:var(--line)!important}
+.leaflet-top.leaflet-right{top:64px}
+.leaflet-popup-content-wrapper{background:var(--surface);color:var(--ink);border-radius:14px;box-shadow:var(--shadow)}
+.leaflet-popup-tip{background:var(--surface)}
+.leaflet-popup-content{margin:14px 16px;font-size:14px;line-height:1.45;width:250px!important}
+.pop h4{font:600 17px/1.2 "Familjen Grotesk",sans-serif;margin:0 0 2px}
+.pop .z{color:var(--muted);font-size:13px;margin:0 0 10px}
+.pop p{margin:0 0 6px}
+.pop .q{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.leaflet-tooltip.tip{background:var(--ink);color:var(--surface);border:0;border-radius:10px;padding:7px 10px;font:500 13px/1.35 "Public Sans",sans-serif;box-shadow:var(--shadow);white-space:nowrap}
+.leaflet-tooltip.tip b{font-weight:700;display:block}
+.leaflet-tooltip-top.tip:before{border-top-color:var(--ink)}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--surface) 80%,transparent)!important;color:var(--muted)!important;font-size:11px}
+.leaflet-control-attribution a{color:inherit!important}
+.evicon{background:var(--ink);color:var(--surface);border:2px solid var(--surface);border-radius:50%;display:grid!important;place-items:center;font:600 12px/1 "Familjen Grotesk",sans-serif;box-shadow:0 2px 6px rgb(0 0 0/.3)}
+.pinicon svg{width:34px;height:34px;overflow:visible;filter:drop-shadow(0 2px 3px rgb(0 0 0/.4))}
+
+@media (max-width:760px){
+  .sheet{top:auto;left:0;right:0;bottom:0;width:auto;height:var(--sheet-h,54vh);border-radius:20px 20px 0 0;transition:height .3s ease}
+  .sheet.min{--sheet-h:150px}
+  .handle{display:block;border:0;background:none;width:100%;height:22px;cursor:pointer;padding:0}
+  .handle span{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
+  .head{padding:4px 18px 0}
+  h1{font-size:23px}.sub{font-size:13.5px;margin-bottom:10px}
+  .tabs{margin:0 18px}.pages{padding:16px 18px 6px}.foot{padding:10px 18px 14px}
+  .legend{left:12px;right:auto;top:12px;bottom:auto;width:auto;max-width:calc(100% - 130px);padding:0 12px;font-size:12.5px}
+  .legend>summary{display:flex;min-height:36px;font-size:13px;gap:10px}
+  .legend[open]{padding-bottom:10px}
+  .tools{right:12px;top:12px}
+  .chip{height:36px;padding:0 12px;font-size:13px}
+  #oldBtn,#oldFadeWrap,#cmpBtn{display:none}
+  .leaflet-top.leaflet-right{display:none}
+}
+@media (prefers-reduced-motion:reduce){.page.on{animation:none}.sheet{transition:none}summary::after{transition:none}}

@@ -26,7 +26,7 @@ Every monsoon we hear the same thing: Bengaluru floods because it built over its
 | Sits at least 1 m below the land within 500 m | 60% | 39% | p < 0.001 |
 | Typical height vs. the land within 500 m | -1.9 m | +0.2 m | p < 0.001 |
 
-186 usable flood spots against 986 random points inside BBMP's limits. A lost tank is one that is gone or shrunk. Full numbers: [outputs/results.md](outputs/results.md).
+That's the 186 flood spots I could place on a map, against 986 random points inside BBMP limits. A "lost" tank is one that's gone or shrunk. All the numbers are in [outputs/results.md](outputs/results.md).
 
 ![Distance from each flood spot to the nearest lost tank](outputs/charts/distance_to_lost_tank.png)
 
@@ -34,7 +34,7 @@ Every monsoon we hear the same thing: Bengaluru floods because it built over its
 
 ## Lake or valley?
 
-The two overlap, because a tank is a dam across a valley. So the useful question is what each one tells you once you already know the other.
+These two are tangled up, because a tank is a dam across a valley. So the question I asked is what each one tells you once you already know the other.
 
 | Question | Answer |
 |---|---|
@@ -44,9 +44,9 @@ The two overlap, because a tank is a dam across a valley. So the useful question
 | In the lowest fifth of the city's ground | 12% of flood spots and 12% of random points are beside a lost tank |
 | Ranking flood spots above random points (AUC, 0.5 is a coin flip) | Distance to a lost tank 0.56. Valley score 0.73. Both together 0.73 |
 
-Read plainly: a lost tank marks low ground, and low ground floods whether or not a tank ever stood on it. The lake story is true as far as it goes, and it goes about one flood spot in eleven.
+How I read it: a lost tank is a good sign that you're on low ground, and low ground floods whether or not there was ever a tank on it. The lake story is true, but it only covers about one flood spot in eleven.
 
-## How the 1915 tanks were read
+## How I got the tanks off the 1915 maps
 
 **The sheets.** Six Survey of India one-inch sheets (57 G/8, G/12, G/16, H/5, H/9 and H/13), printed in 1914 and 1915, scanned by the [Old Survey of India Maps](https://zenodo.org/records/18140156) archive on Zenodo (CC BY 4.0). The archive is one 3.9 GB zip. The code reads only those six scans out of it by byte range, about 28 MB.
 
@@ -62,7 +62,7 @@ Read plainly: a lost tank marks low ground, and low ground floods whether or not
 
 **Does it look right?** Nine of eleven lost lakes named in news reports are on the map and read as gone: Dharmambudhi, Sampangi, Shoolay, Akkitimmanahalli, Challaghatta, Koramangala, Domlur, Kadugondanahalli and Nagashettihalli. The other two, Siddikatte (KR Market) and Karanji (Gandhi Bazaar), are already streets on the 1915 sheet, so there was no lake left to read. One placement differs from the usual telling: the sheet prints "Kormangal Tank" over what is now L.R. Nagar and the dairy institute grounds, and the National Games Village, which news reports put on that lake's bed, stands a few hundred metres east of its old embankment. Ulsoor, Hebbal, Bellandur, Madiwala and Varthur read as still there. One of the eight flood spots found standing on a lost bed is BBMP's "ST Bed Koramangala", a layout named after the tank bed it was built on.
 
-No Python or GIS needed to redo it: [docs/tools/oldlakes.html](https://nehanaveen13.github.io/bengaluru-lost-lakes/tools/oldlakes.html) rebuilds the whole layer in a browser in about three minutes (run on the published site, it gave back the committed file character for character, apart from the OpenStreetMap timestamp). On the live map, the **1915 map** button lays the six sheets under the city, and **Compare** splits the view between the sheet and today's satellite image, so you can check any outline against the print.
+You don't need Python or GIS to redo any of this. [docs/tools/oldlakes.html](https://nehanaveen13.github.io/bengaluru-lost-lakes/tools/oldlakes.html) rebuilds the whole layer in a browser in about three minutes (run on the published site, it gave back the committed file character for character, apart from the OpenStreetMap timestamp). On the live map, the **1915 map** button lays the six sheets under the city, and **Compare** splits the view between the sheet and today's satellite image, so you can check any outline against the print.
 
 ## Does the valley finding hold up?
 
@@ -77,7 +77,7 @@ I tried to break it six ways. It held each time.
 | De-clustered spots | BBMP lists some drains several times, which could double-count one dip. Keep only spots at least 250 m apart (166 of 186). | 57% vs 39% (p < 0.001). |
 | Bootstrap | How wide is the uncertainty on the 21-point gap? | 95% interval: 13 to 28 points. |
 
-The lost-tank result is weaker under the same pressure. Against neighbourhood controls, 56% of flood spots are closer to a lost tank than the typical point nearby, which chance alone could produce (p = 0.13).
+The lost-tank result doesn't hold up as well. Against neighbourhood controls, 56% of flood spots are closer to a lost tank than the typical point nearby, which chance alone could produce (p = 0.13).
 
 One thing the terrain does not explain: BBMP's own "severe" rating. Severe spots are no lower than moderate ones (54% vs 62% are 1 m dips), so the rating is tracking something else, likely drain condition.
 
@@ -85,10 +85,10 @@ One thing the terrain does not explain: BBMP's own "severe" rating. Severe spots
 
 If you were building flood alerts for Bengaluru residents, this suggests:
 
-- **Start with terrain.** A valley score from free elevation data separates flood spots from ordinary places. A lost-lake map adds nothing on top of it for ranking places, though it explains to a resident why their street sits where it does.
-- **Use the old map for the story, the ground for the score.** "Your road is on the bed of a tank drawn in 1915" is a message people remember. "Your road is 5 m below the land around it" is the one that predicts.
-- **Fix the input list first.** Nearly one in ten official points cannot be placed correctly. An alert tied to a wrong coordinate warns the wrong street.
-- **Rainfall is the trigger, terrain is the filter.** "Heavy rain is forecast and you live in a dip" is a specific, explainable message. The map's "Check any place" tool is a first sketch of that: click anywhere and it reads the ground and the nearest 1915 tank.
+- **Start with the terrain.** A valley score made from free elevation data already separates flood spots from ordinary places. A lost-lake map doesn't improve that ranking, but it does help explain to someone why their street sits where it does.
+- **Keep the old map for the message and use ground height for the score.** People remember "your road is on the bed of a tank from the 1915 map". But "your road is 5 m below the land around it" is what predicts flooding.
+- **Clean the input list first.** Nearly one in ten official points can't be placed correctly, and an alert tied to a wrong coordinate warns the wrong street.
+- **Combine rain with terrain.** "Heavy rain is forecast and you live in a dip" is specific and easy to explain. The "Check your own street" tool on the map is a first sketch of that. Tap anywhere and it tells you how low the ground is and which 1915 tank is nearest.
 
 ## What comes next
 
@@ -131,14 +131,14 @@ Steps 3 and 3b in this repository were run in a browser. For step 3 the same cod
 
 ## Limits
 
-- **The tank layer is a reading of a printed map, not a survey.** Tanks already drained when the surveyors came are not on the sheets. Siddikatte and Karanji had already been built over by 1915. Dry beds that ran into other bare ground on the sheet were dropped. Ponds under half a hectare are ignored unless the sheet names them, and the one it does name was traced by hand.
+- **The tank layer comes from reading a printed map. Nobody surveyed anything.** Tanks already drained when the surveyors came are not on the sheets. Siddikatte and Karanji had already been built over by 1915. Dry beds that ran into other bare ground on the sheet were dropped. Ponds under half a hectare are ignored unless the sheet names them, and the one it does name was traced by hand.
 - **The by-eye check was one quick pass** over thumbnail-sized crops, done with AI assistance. Expect a few wrong calls in both directions. A second pass by someone who knows the city's lakes would improve it.
 - **"Gone" depends on today's maps.** A tank counts as water today if OpenStreetMap or the satellite record says so. A dry bed that is still open ground reads as gone even though nothing was built on it.
 - The elevation data is SRTM, a 30 m surface model from 2000 that partly includes buildings and flyovers. It is good enough for "is this a dip", not for flood depth. The smoothed-terrain test exists to check that the result is not an artefact of this.
 - BBMP's list marks where drains fail, as reported to BBMP. A valley with a working drain is not on it, and neither is a flood nobody reported.
 - The BBMP list was transcribed from the PDF published by Citizen Matters. Zone labels for a few sections were inferred because the PDF's headings are out of order. Spot-check any row you rely on against [the source](https://citizenmatters.in/wp-content/uploads/2020/06/SWD-Vul-lat-long-details-18.5.2020-1.pdf).
 - With 17 flood spots beside a lost tank, the lake-or-valley comparison rests on small numbers. The ranges in the table are wide for that reason.
-- This is a reading of old maps and the ground, not an official flood warning.
+- None of this is an official flood warning. It's a personal project that reads old maps and the lie of the land.
 
 ## Repository layout
 
@@ -147,7 +147,7 @@ data/       BBMP flood spots (raw and cleaned), the 1915 tank outlines, city bou
 scripts/    the numbered steps
 tests/      checks on the measuring code and the tank finder
 outputs/    results, charts, data quality report, per-point and per-tank tables
-docs/       the live map and the two browser tools (served by GitHub Pages)
+docs/       the live map (index.html, site.css, site.js) and the two browser tools, served by GitHub Pages
 ```
 
 ## Sources
