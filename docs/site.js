@@ -608,7 +608,7 @@
     try {
       const [days] = await rainFor([[p.lat, p.lon]]), w = weekWords(days, p);
       if (!el.isConnected) return;
-      el.innerHTML = `<span class="lvdot lv${w.wk.level}"></span><span><strong>${esc(pretend ? 'Pretend week: ' : 'This week: ')}${esc(lead(w.head))}</strong> ${esc(w.rest)}</span>`;
+      el.innerHTML = `<span class="lvdot lv${w.wk.level}"></span><span><strong>${esc(pretend ? 'Pretend week: ' : 'This week: ')}${esc(w.wk.level ? lead(w.head) : 'nothing to watch.')}</strong> ${esc(w.rest)}</span>`;
     } catch (e) { el.textContent = ''; }
   }
   function askName(p) {
