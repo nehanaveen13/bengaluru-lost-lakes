@@ -37,7 +37,7 @@
   const map = L.map('map', {zoomControl: false, preferCanvas: true, zoomSnap: 0.25, minZoom: 10, maxZoom: 17,
     maxBounds: cityB.pad(3), maxBoundsViscosity: 0.8});
   L.control.zoom({position: 'topright'}).addTo(map);
-  for (const [name, z] of [['old', 240], ['wash', 250], ['water', 260], ['labels', 340], ['mask', 350]]) {
+  for (const [name, z] of [['old', 240], ['trees', 245], ['wash', 250], ['water', 260], ['labels', 340], ['mask', 350]]) {
     map.createPane(name).style.zIndex = z; map.getPane(name).style.pointerEvents = 'none';
   }
   const esri = p => `https://server.arcgisonline.com/ArcGIS/rest/services/${p}/MapServer/tile/{z}/{y}/{x}`;
@@ -302,12 +302,28 @@
   };
 
   // ---------- map key, which doubles as layer switches on the last step ----------
+  // Tree cover today: ESA WorldCover 2021 (10 m), drawn and counted by Microsoft Planetary Computer's public data service.
+  // One WorldCover sheet covers 12 to 15 N, 75 to 78 E, which holds all of Bengaluru.
+  const PC = 'https://planetarycomputer.microsoft.com/api/data/v1/item/', WC = 'collection=esa-worldcover&item=ESA_WorldCover_10m_2021_v200_N12E075&assets=map', TREE = '#2f9e6b';
+  const trees = L.tileLayer(PC + 'tiles/WebMercatorQuad/{z}/{x}/{y}@1x.png?' + WC + '&colormap=' + encodeURIComponent(JSON.stringify({10: TREE})),
+    {pane: 'trees', opacity: 0.8, maxNativeZoom: 14, maxZoom: 19, attribution: 'Tree cover: &copy; ESA WorldCover 2021 (CC BY 4.0) via Microsoft Planetary Computer'});
+  async function coverAt(lat, lon) {   // what covers the ground within 500 m: shares of built-up land, trees and water
+    const ring = [];
+    for (let i = 0; i <= 24; i++) { const a = i / 24 * 2 * Math.PI; ring.push([+(lon + 500 * Math.cos(a) / 108500).toFixed(6), +(lat + 500 * Math.sin(a) / 110620).toFixed(6)]); }
+    const r = await fetch(PC + 'statistics?' + WC + '&categorical=true&max_size=256', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({type: 'Feature', properties: {}, geometry: {type: 'Polygon', coordinates: [ring]}})});
+    if (!r.ok) throw new Error('cover ' + r.status);
+    const st = (await r.json()).properties.statistics, h = st[Object.keys(st)[0]].histogram, tot = h[0].reduce((a, b) => a + b, 0) || 1;
+    const share = v => { const i = h[1].findIndex(x => +x === v); return i < 0 ? 0 : h[0][i] / tot * 100; };
+    return {built: share(50), trees: share(10), water: share(80)};
+  }
   const LAYERS = {
     spots: {layer: spotLayer, rows: [['<span class="dt" style="background:var(--spot);box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px var(--line)"></span>', 'BBMP flood spot (bigger dot: rated severe)']]},
     random: {layer: randLayer, rows: [['<span class="dt" style="background:var(--rand);width:7px;height:7px"></span>', 'Random point']]},
     wash: {layer: wash, rows: [['<span class="sw" style="background:var(--spot);opacity:.45"></span>', 'Low ground (below the land within 1 km)']]},
     tanks: {layer: tankLayer, rows: [['<span class="tk gone"></span>', '1915 lake, gone'], ['<span class="tk shrunk"></span>', '1915 lake, shrunk'], ['<span class="tk still"></span>', '1915 lake, still there']]},
     water: {layer: water, rows: [['<span class="sw" style="background:var(--satwater)"></span>', 'Satellite (since 1984): water still there'], ['<span class="sw" style="background:var(--satgone)"></span>', 'Satellite: water gone since 1984'], ['<span class="sw" style="background:var(--came)"></span>', 'Satellite: water that comes and goes']]},
+    trees: {layer: trees, rows: [[`<span class="sw" style="background:${TREE}"></span>`, 'Tree cover (satellite, 2021)']]},
     events: {layer: evLayer, rows: [['<span class="evn" style="width:16px;height:16px;font-size:10px">1</span>', 'A flood that made the news']]}
   };
   const STEPS = [
@@ -322,7 +338,7 @@
   let cur = -1, shown = new Set(), stop = -1;   // stop: which lake the tour is on, -1 when it is not running
   const explore = () => cur === 3;
   function legend() {
-    const keys = explore() ? ['tanks', 'spots', 'wash', 'water', 'events'] : STEPS[cur].on;
+    const keys = explore() ? ['tanks', 'spots', 'wash', 'water', 'trees', 'events'] : STEPS[cur].on;
     const row = r => `<div class="row">${r[0]}<span>${r[1]}</span></div>`;
     $('legend-body').innerHTML = keys.map(k => {
       const rows = `<div class="rows">${LAYERS[k].rows.map(row).join('')}</div>`;
@@ -430,12 +446,17 @@
         <div class="prof"></div>
         <p style="margin-top:8px">${tankSays}</p>
         <p>The nearest spot on BBMP's flood list is <a href="#explore" id="near">${esc(ns.name)}</a>, ${esc(metres(near[0] * 1000))} away.</p>
+        <p id="cover"></p>
         ${M.inPolygon(cityLonLat, lon, lat) ? '' : '<p>This is outside BBMP limits, so the flood list does not cover it.</p>'}
         <div class="share" id="saveRow"><button class="btn quiet" id="saveBtn" type="button">Save this place</button><button class="btn quiet" id="shareBtn" type="button">Share this spot</button><span class="note" id="shareMsg" role="status"></span></div>
         <p class="note" style="margin:0">This comes from satellite height data with 30 m pixels, so treat it as a rough guide. It isn't a flood forecast.</p></div>`;
       addProfile(box.querySelector('.prof'), lat, lon);
       const here = {lat: +lat.toFixed(5), lon: +lon.toFixed(5), rel: +t.rel_500.toFixed(2), spot: Math.round(near[0] * 1000), lake: Math.round(nt[0]), lakeName: tk.name ? tankTitle(tk) : ''};
       weekHere(here);
+      coverAt(lat, lon).then(c => {
+        const el = $('cover'); if (!el || !el.isConnected) return;
+        el.textContent = `Within 500 m of here, about ${p0(c.built)}% of the ground is built over and ${p0(c.trees)}% is under trees (satellite, 2021).${c.built >= 75 ? ' Built-over ground soaks up very little rain.' : ''}`;
+      }).catch(() => {});
       $('saveBtn').addEventListener('click', () => askName(here));
       $('shareBtn').addEventListener('click', async () => {
         // the link carries the spot only when someone asks for one, rounded to about 10 m
