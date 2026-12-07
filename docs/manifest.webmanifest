@@ -1,0 +1,23 @@
+{
+ "name": "Bengaluru's lost lakes",
+ "short_name": "Lost lakes",
+ "description": "The lakes on a 1915 map of Bengaluru, what became of them, and how your street looks for rain this week.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0d181d",
+ "theme_color": "#0d181d",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

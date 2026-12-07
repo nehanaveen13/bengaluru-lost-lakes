@@ -353,7 +353,7 @@
     $('prev').hidden = i === 0; $('tourBtn').hidden = i !== 0 || stop >= 0;
     $('next').hidden = i === 3; if (i < 3) $('next').textContent = STEPS[i].next;
     shown = new Set(STEPS[i].on); layers(); legend(); map.closePopup(); map.removeLayer(halo); tip.hidden = true;
-    if (i !== 3) map.removeLayer(pin);
+    if (i !== 3) { map.removeLayer(pin); map.removeLayer(placeLayer); } else { placeLayer.addTo(map); showWeek(); }
     if (i < 3) fitCity(!first);
     if (charts[i]) charts[i]();
     if (i === 1 && !dropped && !calm) {   // the one flourish: the flood spots land on the map
@@ -426,13 +426,17 @@
         <div class="big"><span class="num">${Math.abs(t.rel_500).toFixed(1)} m</span><span>${side(t.rel_500)} the land within 500 m</span></div>
         <p><strong>${verdict}</strong> It is lower than about ${p0(lower)}% of the city, at ${p0(t.elev_m)} m above sea level.</p>
         <div class="meter"><i style="left:${Math.max(1, Math.min(99, 100 - lower)).toFixed(0)}%"></i></div><div class="ends"><span>Lowest ground in the city</span><span>Highest</span></div>
+        <p class="wk" id="thisWeek" style="margin-top:10px"></p>
         <div class="prof"></div>
         <p style="margin-top:8px">${tankSays}</p>
         <p>The nearest spot on BBMP's flood list is <a href="#explore" id="near">${esc(ns.name)}</a>, ${esc(metres(near[0] * 1000))} away.</p>
         ${M.inPolygon(cityLonLat, lon, lat) ? '' : '<p>This is outside BBMP limits, so the flood list does not cover it.</p>'}
-        <div class="share"><button class="btn quiet" id="shareBtn" type="button">Share this spot</button><span class="note" id="shareMsg" role="status"></span></div>
+        <div class="share" id="saveRow"><button class="btn quiet" id="saveBtn" type="button">Save this place</button><button class="btn quiet" id="shareBtn" type="button">Share this spot</button><span class="note" id="shareMsg" role="status"></span></div>
         <p class="note" style="margin:0">This comes from satellite height data with 30 m pixels, so treat it as a rough guide. It isn't a flood forecast.</p></div>`;
       addProfile(box.querySelector('.prof'), lat, lon);
+      const here = {lat: +lat.toFixed(5), lon: +lon.toFixed(5), rel: +t.rel_500.toFixed(2), spot: Math.round(near[0] * 1000), lake: Math.round(nt[0]), lakeName: tk.name ? tankTitle(tk) : ''};
+      weekHere(here);
+      $('saveBtn').addEventListener('click', () => askName(here));
       $('shareBtn').addEventListener('click', async () => {
         // the link carries the spot only when someone asks for one, rounded to about 10 m
         const hash = `#at=${lat.toFixed(4)},${lon.toFixed(4)}`, url = location.origin + location.pathname + hash, lake = tk.name ? tankTitle(tk) : 'a lake', fate = SINCE[tk.st];
@@ -565,6 +569,96 @@
   addEventListener('resize', () => { if (cmp) placeSwipe(cmpX); });
   cmpBtn.addEventListener('click', () => { tourCmp = false; setCmp(!cmp); });
 
+  // ---------- my street this week: the rain forecast against how low each saved place sits ----------
+  // Places are kept in this browser only (localStorage). The rules are in tools/watch.js.
+  const W = window.Watch, PLACES_KEY = 'lostlakes.places', CENTRE = [12.97, 77.59];
+  const rainCache = new Map();   // forecast grid cell -> {at, days}
+  let pretend = false, weekAt = 0, lastHere = null;
+  const loadPlaces = () => { try { const v = JSON.parse(localStorage.getItem(PLACES_KEY) || '[]'); return Array.isArray(v) ? v.filter(p => p && isFinite(p.lat) && isFinite(p.lon) && isFinite(p.rel)).slice(0, 8) : []; } catch (e) { return []; } };
+  const storePlaces = () => { try { localStorage.setItem(PLACES_KEY, JSON.stringify(places)); return true; } catch (e) { return false; } };
+  let places = loadPlaces();
+  const cell = p => p[0].toFixed(1) + ',' + p[1].toFixed(1);
+  async function rainFor(points) {   // [[lat, lon], ...] -> seven days of rain for each
+    const need = [...new Set(points.map(cell))].filter(k => !(rainCache.get(k)?.at > Date.now() - 3600e3));
+    if (need.length) {
+      const ll = need.map(k => k.split(','));
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ll.map(a => a[0]).join(',')}&longitude=${ll.map(a => a[1]).join(',')}&daily=precipitation_sum,precipitation_probability_max&hourly=precipitation&timezone=Asia%2FKolkata&forecast_days=7`);
+      if (!r.ok) throw new Error('forecast ' + r.status);
+      const j = await r.json(), list = Array.isArray(j) ? j : [j];
+      need.forEach((k, i) => rainCache.set(k, {at: Date.now(), days: W.days(list[i])}));
+    }
+    return points.map(p => { const d = rainCache.get(cell(p)).days; return pretend ? W.pretend(d.map(x => x.date)) : d; });
+  }
+  const dayName = (d, i, long) => i === 0 ? 'Today' : i === 1 && long ? 'Tomorrow' : new Date(d.date + 'T00:00').toLocaleDateString('en-IN', {weekday: long ? 'long' : 'short'});
+  const mm = v => v >= 10 ? p0(v) : +v.toFixed(1);
+  const mid = s => s === 'Today' || s === 'Tomorrow' ? s.toLowerCase() : s;   // a day's name in the middle of a sentence
+  const lead = s => s[0].toLowerCase() + s.slice(1);
+  // One sentence on a place's week.
+  function weekWords(days, p) {
+    const wk = W.week(days, p), wet = days.map(W.rain), top = wet.indexOf(Math.max(...wet));
+    if (Math.max(...wet) === 0) return {wk, head: 'Nothing to watch this week.', rest: 'No real rain is forecast for the next seven days.'};
+    const i = wk.day >= 0 ? wk.day : top, d = days[i], when = dayName(d, i, true);
+    const rainSays = `${when} looks ${wet[i] === 2 ? 'heavy' : 'wet'} (${mm(d.mm)} mm${d.hour >= W.BURST ? `, with ${mm(d.hour)} mm in a single hour` : ''})`;
+    const groundSays = wk.ground === 2 ? 'this spot is very low' : wk.ground === 1 ? 'this spot sits low' : "this spot isn't low";
+    return wk.level === 0 ? {wk, head: 'Nothing to watch this week.', rest: `${rainSays}, but ${groundSays}.`} :
+      {wk, head: `${W.LEVELS[wk.level]} watch ${i < 2 ? '' : 'on '}${mid(when)}.`, rest: `${rainSays}, and ${groundSays}.`};
+  }
+  async function weekHere(p) {   // the line inside the reading card
+    const el = $('thisWeek'); lastHere = p; if (!el) return;
+    try {
+      const [days] = await rainFor([[p.lat, p.lon]]), w = weekWords(days, p);
+      if (!el.isConnected) return;
+      el.innerHTML = `<span class="lvdot lv${w.wk.level}"></span><span><strong>${esc(pretend ? 'Pretend week: ' : 'This week: ')}${esc(lead(w.head))}</strong> ${esc(w.rest)}</span>`;
+    } catch (e) { el.textContent = ''; }
+  }
+  function askName(p) {
+    const row = $('saveRow'); if (!row) return;
+    if (places.length >= 8) { $('shareMsg').textContent = 'You can keep eight places. Remove one first.'; return; }
+    row.innerHTML = `<form class="saveform" id="saveForm"><input id="saveName" maxlength="24" placeholder="Home" aria-label="A name for this place" autocomplete="off"><button class="btn primary" type="submit" style="min-height:40px;font-size:14px;padding:0 14px;margin:0">Save</button></form>`;
+    $('saveName').focus();
+    $('saveForm').addEventListener('submit', e => {
+      e.preventDefault();
+      places.push({...p, name: $('saveName').value.trim() || 'Home'});
+      row.innerHTML = `<span class="note" role="status">${storePlaces() ? 'Saved on this device. It is in your list below.' : "This browser wouldn't let me save it."}</span>`;
+      showWeek(true);
+    });
+  }
+  const homeIcon = L.divIcon({className: '', html: '<span class="homeicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/></svg></span>', iconSize: [28, 28]});
+  const placeLayer = L.layerGroup();
+  async function showWeek(force) {
+    if (!force && Date.now() - weekAt < 3600e3) return;
+    weekAt = Date.now();
+    $('weekTitle').textContent = pretend ? 'A pretend monsoon week (not a forecast)' : places.length ? 'Your places this week' : 'Rain in Bengaluru this week';
+    $('pretendBtn').textContent = pretend ? 'Back to the real forecast' : 'Show a pretend monsoon week';
+    $('weekHint').textContent = places.length ? 'Your places are saved on this device only. Nobody else can see them.' : 'Check a spot on the map, then save it, and it will be here every time you come back.';
+    let all = null;
+    try { all = await rainFor([CENTRE, ...places.map(p => [p.lat, p.lon])]); } catch (e) {}
+    const city = all && all[0], bars = $('rainBars');
+    bars.hidden = !city;
+    if (city) {
+      const top = Math.max(60, ...city.map(d => d.mm));
+      bars.innerHTML = city.map((d, i) => `<div class="d r${W.rain(d)}${i === 0 ? ' today' : ''}"><span class="mm">${mm(d.mm)}</span><i style="height:${Math.max(2, d.mm / top * 56).toFixed(0)}px"></i><span class="wd">${esc(dayName(d, i))}</span></div>`).join('');
+      bars.setAttribute('role', 'img');
+      bars.setAttribute('aria-label', 'Rain forecast in millimetres: ' + city.map((d, i) => dayName(d, i, true) + ' ' + mm(d.mm)).join(', '));
+      const wet = city.map(W.rain), k = city.reduce((b, d, i) => d.mm > city[b].mm ? i : b, 0);
+      $('weekSays').textContent = Math.max(...wet) === 0 ?
+        `No real rain is forecast for the next seven days${city[k].mm >= 1 ? ` (${mid(dayName(city[k], k, true))} may see ${mm(city[k].mm)} mm)` : ''}. Most of Bengaluru's rain falls between April and November.` :
+        `The wettest day looks like ${mid(dayName(city[k], k, true))}, with about ${mm(city[k].mm)} mm${Math.max(...wet) === 2 ? '. That counts as a heavy day' : ''}.`;
+    } else $('weekSays').textContent = "Couldn't get the rain forecast just now. Your places are still listed below.";
+    const ul = $('places'); ul.innerHTML = ''; placeLayer.clearLayers();
+    places.forEach((p, i) => {
+      const w = all ? weekWords(all[i + 1], p) : null;
+      const lie = `${Math.abs(p.rel).toFixed(1)} m ${side(p.rel)} the land around it${p.lake === 0 ? ', on an old lake bed' : ''}`;
+      const li = item(`<span class="lvdot lv${w ? w.wk.level : 0}"></span>`, p.name, (w ? w.head + ' ' : '') + 'Sits ' + lie + '.', () => { goTo([p.lat, p.lon], null, 14); readPlace(p.lat, p.lon); });
+      const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = '\u00d7'; rm.setAttribute('aria-label', 'Remove ' + p.name);
+      rm.addEventListener('click', () => { places.splice(i, 1); storePlaces(); showWeek(true); });
+      li.appendChild(rm); ul.appendChild(li);
+      L.marker([p.lat, p.lon], {icon: homeIcon, keyboard: false, zIndexOffset: 500}).bindTooltip(`<strong>${esc(p.name)}</strong>${w ? '<br>' + esc(w.head) : ''}`, {direction: 'top', offset: [0, -12]})
+        .on('click', () => readPlace(p.lat, p.lon)).addTo(placeLayer);
+    });
+  }
+  $('pretendBtn').addEventListener('click', () => { pretend = !pretend; showWeek(true); if (lastHere) weekHere(lastHere); });
+
   // ---------- tour: the named lost lakes, one at a time ----------
   const tourStops = [...new Map(TK.map((t, i) => [t.t, i]).filter(([k, i]) => k >= 0 && TK[i].st < 2 && TK[i].in).sort((a, b) => a[0] - b[0] || TK[a[1]].ha - TK[b[1]].ha)).values()];
   let tourCmp = false, tourSat = false, tourOld = false, tourDone = null;
@@ -638,5 +732,5 @@
   new MutationObserver(retheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 
   fitCity(false);
-  if (openHash(location.hash) < 0) setStep(0);
+  if (openHash(location.hash) < 0) setStep(places.length ? 3 : 0);   // someone with saved places comes back for those
 }

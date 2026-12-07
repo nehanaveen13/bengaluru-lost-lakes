@@ -90,6 +90,24 @@ If you were building flood alerts for Bengaluru residents, this suggests:
 - **Clean the input list first.** Nearly one in ten official points can't be placed correctly, and an alert tied to a wrong coordinate warns the wrong street.
 - **Combine rain with terrain.** "Heavy rain is forecast and you live in a dip" is specific and easy to explain. The "Check your own street" tool on the map is a first sketch of that. Tap anywhere and it tells you how low the ground is and which 1915 tank is nearest.
 
+## My street this week
+
+This is the part that gives people a reason to come back. On the **Explore** page you can save a few places (home, office, school). Every time you open the site, it fetches the 7-day rain forecast and sets it against how low each of your places sits.
+
+| | Ordinary ground | Low: a dip of 1 to 3 m, or level ground that is on BBMP's flood list or an old lake bed | Very low: a dip of 3 m or more, or a smaller dip that is also on the list or a lake bed |
+|---|---|---|---|
+| **A wet day** (15 mm or more) | Nothing to watch | Low | Medium |
+| **A heavy day** (50 mm or more, or 20 mm in a single hour) | Low | Medium | High |
+
+No rain means nothing to watch, however low the ground.
+
+These are rules of thumb that I chose. They are written out in [docs/tools/watch.js](docs/tools/watch.js) and checked by `tests/test_watch.js`. It is not a flood forecast. There's no record of which streets flooded on which days, so there's nothing to fit a real probability to ([PLAN.md](PLAN.md) covers what that would take).
+
+- Your places are saved in your own browser and nowhere else. The site has no server and no accounts.
+- The forecast comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Its grid is roughly 10 km, so two places in the same part of town get the same rain.
+- Bengaluru is mostly dry from December to March, so there's a "pretend monsoon week" button that shows how the page behaves when it rains.
+- On a phone you can add the site to your home screen and open it like an app.
+
 ## What comes next
 
 **[PLAN.md](PLAN.md)** is the data science plan for turning this into a flood-proneness score for every 100 m square of the city: the grid, the labels problem, features, validation that does not leak, targets set in advance, and how a score becomes an alert.
@@ -116,6 +134,7 @@ python scripts/05_analyze.py
 python scripts/06_build_map_data.py
 python tests/test_measure.py           # 6 tests on made-up terrain with known answers
 node tests/test_oldlakes.js            # the tank finder, on a made-up map sheet
+node tests/test_watch.js               # the watch-level rules
 ```
 
 Steps 3 and 3b in this repository were run in a browser. For step 3 the same code exists in Python, and a test checks that the two versions agree to the last digit. Step 3b reads scanned images, so it exists only as browser code.
@@ -138,6 +157,7 @@ Steps 3 and 3b in this repository were run in a browser. For step 3 the same cod
 - BBMP's list marks where drains fail, as reported to BBMP. A valley with a working drain is not on it, and neither is a flood nobody reported.
 - The BBMP list was transcribed from the PDF published by Citizen Matters. Zone labels for a few sections were inferred because the PDF's headings are out of order. Spot-check any row you rely on against [the source](https://citizenmatters.in/wp-content/uploads/2020/06/SWD-Vul-lat-long-details-18.5.2020-1.pdf).
 - With 17 flood spots beside a lost tank, the lake-or-valley comparison rests on small numbers. The ranges in the table are wide for that reason.
+- **No tree-cover layer.** I checked the global satellite record of tree cover loss (Hansen/UMD, via Global Forest Watch). Inside BBMP limits it shows only about 4 hectares lost since 2001, because it tracks dense, forest-like patches and can't see street and garden trees. A layer built from it would be almost blank and would wrongly suggest the city lost no trees, so it isn't on the map.
 - None of this is an official flood warning. It's a personal project that reads old maps and the lie of the land.
 
 ## Repository layout
@@ -147,7 +167,7 @@ data/       BBMP flood spots (raw and cleaned), the 1915 tank outlines, city bou
 scripts/    the numbered steps
 tests/      checks on the measuring code and the tank finder
 outputs/    results, charts, data quality report, per-point and per-tank tables
-docs/       the live map (index.html, site.css, site.js) and the two browser tools, served by GitHub Pages
+docs/       the live map (index.html, site.css, site.js), the watch-level rules and the two browser tools, served by GitHub Pages
 ```
 
 ## Sources
@@ -157,6 +177,7 @@ docs/       the live map (index.html, site.css, site.js) and the two browser too
 - Pekel, J.-F., Cottam, A., Gorelick, N., Belward, A. (2016). High-resolution mapping of global surface water and its long-term changes. *Nature* 540, 418-422. Data: EC JRC/Google.
 - BBMP Storm Water Drain department, list of vulnerable points 2020-21 with coordinates, published by [Citizen Matters](https://citizenmatters.in/bengaluru-rain-flooding-stormwater-drains-vulnerable-areas-list/)
 - Terrarium elevation tiles (Mapzen, AWS Open Data), from SRTM in this region
+- Rain forecast: [Open-Meteo](https://open-meteo.com/) weather API, CC BY 4.0, free for non-commercial use
 - City limits: BBMP ward boundaries from [DataMeet Municipal Spatial Data](https://github.com/datameet/Municipal_Spatial_Data)
 - Names of lost lakes and what stands on them: [The News Minute](https://www.thenewsminute.com/article/lost-lakes-bengaluru-majestic-bus-stand-stadiums-they-all-have-one-thing-common-44005) (from the Karnataka environment department's records), [Asianet Newsable](https://newsable.asianetnews.com/south/why-bengaluru-drowns-in-every-rainy-season), Unnikrishnan and Nagendra, [The Lost Lakes of Bangalore](https://www.environmentandsociety.org/arcadia/lost-lakes-bangalore) (2018). Landmark locations: OpenStreetMap.
 - Ramachandra, T.V. et al., IISc Energy and Wetlands Research Group: [Decaying lakes of Bengaluru](https://wgbis.ces.iisc.ac.in/energy/water/paper/Decaying_lakes_of_Bengaluru/) and [Koramangala floods: causes (ENVIS TR 131, 2017)](https://wgbis.ces.iisc.ac.in/energy/water/paper/ETR131/section2.html)

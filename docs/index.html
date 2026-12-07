@@ -21,7 +21,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Public+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="site.css?v=1">
+<link rel="stylesheet" href="site.css?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <div id="map" role="region" aria-label="Map of Bengaluru: the lakes of 1915, flood spots and low ground"></div>
@@ -141,6 +143,14 @@
         <button class="btn quiet" id="locate" type="button">Use my location</button>
       </div>
       <div id="reading" aria-live="polite"></div>
+      <section class="week" id="week">
+        <h3 id="weekTitle">Rain in Bengaluru this week</h3>
+        <div class="bars" id="rainBars"></div>
+        <p id="weekSays"></p>
+        <ul class="list places" id="places"></ul>
+        <p class="note" id="weekHint"></p>
+        <p class="note">The watch level is a rule of thumb that sets the rain forecast (from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>) against how low a place sits. It isn't a flood warning. <button class="linkbtn" id="pretendBtn" type="button">Show a pretend monsoon week</button></p>
+      </section>
       <div class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Try Majestic, Hebbal, Silk Board..." autocomplete="off" aria-label="Search lakes, flood spots and news events">
@@ -151,7 +161,7 @@
       <details><summary>Flood spots sitting on an old lake bed</summary><ul class="list" id="onbed"></ul></details>
       <details><summary>The lowest-lying flood spots</summary><ul class="list" id="deepest"></ul></details>
       <details><summary>Floods that made the news</summary><ul class="list" id="events"></ul></details>
-      <p class="note">By Neha Naveen. The old lakes come from Survey of India one-inch maps of 1914-15, scanned by the Old Survey of India Maps archive (CC BY 4.0). Today's water is from OpenStreetMap contributors and the EC JRC/Google Global Surface Water data. The flood spots are from the BBMP Storm Water Drain department's 2020 list, via Citizen Matters (<span data-n="n_unplaced"></span> of its <span data-n="n_listed"></span> points couldn't be placed, so they're left out). Ground heights are from Terrarium tiles (SRTM) and the city boundary is from DataMeet. This is a personal project that reads old maps and the lie of the land. It isn't an official flood warning.</p>
+      <p class="note">By Neha Naveen. The old lakes come from Survey of India one-inch maps of 1914-15, scanned by the Old Survey of India Maps archive (CC BY 4.0). Today's water is from OpenStreetMap contributors and the EC JRC/Google Global Surface Water data. The flood spots are from the BBMP Storm Water Drain department's 2020 list, via Citizen Matters (<span data-n="n_unplaced"></span> of its <span data-n="n_listed"></span> points couldn't be placed, so they're left out). Ground heights are from Terrarium tiles (SRTM) and the city boundary is from DataMeet. The rain forecast is from Open-Meteo (CC BY 4.0). This is a personal project that reads old maps and the lie of the land. It isn't an official flood warning.</p>
     </section>
   </div>
 
@@ -169,6 +179,7 @@
 <script src="data/data.js?v=4"></script>
 <script src="tools/measure.js?v=4"></script>
 <script src="tools/oldlakes.js?v=4"></script>
-<script src="site.js?v=1"></script>
+<script src="tools/watch.js?v=1"></script>
+<script src="site.js?v=2"></script>
 </body>
 </html>
